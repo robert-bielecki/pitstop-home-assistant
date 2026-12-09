@@ -3,21 +3,36 @@ from __future__ import annotations
 
 from datetime import timedelta
 import logging
+from pathlib import Path
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import InvalidToken, PitstopApi, PitstopError, PremiumRequired, Vehicle
-from .const import CONF_TOKEN, CONF_URL, DOMAIN, UPDATE_MINUTES, UPDATE_MINUTES_EV
+from .const import CARD_URL, CARD_VERSION, CONF_TOKEN, CONF_URL, DOMAIN, UPDATE_MINUTES, UPDATE_MINUTES_EV
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.IMAGE]
 
 type PitstopConfigEntry = ConfigEntry[DataUpdateCoordinator[dict[str, Vehicle]]]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the vehicle card and load it on every dashboard (a failure here never stops the sensors)."""
+    try:
+        from homeassistant.components.frontend import add_extra_js_url
+        from homeassistant.components.http import StaticPathConfig
+
+        await hass.http.async_register_static_paths([StaticPathConfig(CARD_URL, str(Path(__file__).parent / "www" / "pitstop-card.js"), False)])
+        add_extra_js_url(hass, f"{CARD_URL}?v={CARD_VERSION}")
+    except Exception:  # noqa: BLE001
+        _LOGGER.warning("Could not register the Pitstop card; the sensors still work", exc_info=True)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PitstopConfigEntry) -> bool:

@@ -1,0 +1,211 @@
+/* Pitstop vehicle card for Home Assistant. Served by the integration itself (no resource to add).
+ * type: custom:pitstop-card
+ * entity: any Pitstop entity of the vehicle (the card finds the rest by itself)
+ * name: optional title
+ */
+const TEXT = {
+  en: { charging: 'Charging', driving: 'Driving', parked: 'Parked', odometer: 'Odometer', drive: 'Last drive', charge: 'Last charge', battery: 'Battery', due: 'Due', nothing_due: 'Nothing due', average: 'Average', pick: 'Choose a Pitstop vehicle', entity: 'A Pitstop entity of the vehicle', name: 'Title (optional)' },
+  pl: { charging: 'Ładowanie', driving: 'W drodze', parked: 'Zaparkowany', odometer: 'Przebieg', drive: 'Ostatnia jazda', charge: 'Ostatnie ładowanie', battery: 'Bateria', due: 'Do zrobienia', nothing_due: 'Nic do zrobienia', average: 'Średnie', pick: 'Wybierz pojazd z Pitstop', entity: 'Encja Pitstop tego pojazdu', name: 'Tytuł (opcjonalnie)' },
+  de: { charging: 'Lädt', driving: 'Unterwegs', parked: 'Geparkt', odometer: 'Kilometerstand', drive: 'Letzte Fahrt', charge: 'Letztes Laden', battery: 'Akku', due: 'Fällig', nothing_due: 'Nichts fällig', average: 'Durchschnitt', pick: 'Pitstop-Fahrzeug wählen', entity: 'Eine Pitstop-Entität des Fahrzeugs', name: 'Titel (optional)' },
+  fr: { charging: 'En charge', driving: 'En route', parked: 'Stationné', odometer: 'Kilométrage', drive: 'Dernier trajet', charge: 'Dernière charge', battery: 'Batterie', due: 'À faire', nothing_due: 'Rien à faire', average: 'Moyenne', pick: 'Choisissez un véhicule Pitstop', entity: 'Une entité Pitstop du véhicule', name: 'Titre (facultatif)' },
+  es: { charging: 'Cargando', driving: 'En marcha', parked: 'Aparcado', odometer: 'Kilometraje', drive: 'Último trayecto', charge: 'Última carga', battery: 'Batería', due: 'Pendiente', nothing_due: 'Nada pendiente', average: 'Media', pick: 'Elige un vehículo de Pitstop', entity: 'Una entidad Pitstop del vehículo', name: 'Título (opcional)' },
+};
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const ICON = {
+  bolt: 'M13 2 4 14h6l-1 8 9-12h-6z',
+  car: 'M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14a1 1 0 0 1 1 1v5h-2a2 2 0 0 1-4 0h-4a2 2 0 0 1-4 0H4v-5a1 1 0 0 1 1-1z',
+  road: 'M6 21 9 3m9 18L15 3M12 6v3m0 3v3',
+  plug: 'M9 2v5m6-5v5M6 7h12v4a6 6 0 0 1-12 0zm6 10v5',
+  bell: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9m4 13a2 2 0 0 0 4 0',
+  gauge: 'M12 14l4-4M3.5 17a9 9 0 1 1 17 0',
+};
+const icon = (n, size = 16) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]}"/></svg>`;
+
+class PitstopCard extends HTMLElement {
+  static getConfigElement() {
+    return document.createElement('pitstop-card-editor');
+  }
+  static getStubConfig(hass) {
+    const id = Object.keys(hass?.entities || {}).find((e) => hass.entities[e].platform === 'pitstop' && e.startsWith('image.'))
+      || Object.keys(hass?.entities || {}).find((e) => hass.entities[e].platform === 'pitstop');
+    return { entity: id || '' };
+  }
+  setConfig(config) {
+    this._config = { ...config };
+    this._sig = null;
+    this._draw();
+  }
+  set hass(hass) {
+    this._hass = hass;
+    this._draw();
+  }
+  getCardSize() {
+    return 5;
+  }
+  getGridOptions() {
+    return { columns: 12, rows: 5, min_columns: 6 };
+  }
+
+  get _t() {
+    const lang = (this._hass?.language || 'en').toLowerCase();
+    return TEXT[lang] || TEXT[lang.split('-')[0]] || TEXT.en;
+  }
+
+  /** The entities of the same vehicle (device), by what they are for. Falls back to the one entity given. */
+  _find() {
+    const h = this._hass;
+    const ents = h.entities || {};
+    const start = this._config.entity;
+    const dev = ents[start]?.device_id;
+    const by = {};
+    for (const [id, e] of Object.entries(ents)) {
+      if (e.platform === 'pitstop' && (dev ? e.device_id === dev : id === start)) by[e.translation_key || id] = id;
+    }
+    return { by, device: dev ? h.devices?.[dev] : null };
+  }
+
+  _draw() {
+    if (!this._config) return;
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    const h = this._hass;
+    const t = this._t;
+    if (!h) return;
+    if (!this._config.entity || !h.states[this._config.entity]) {
+      const sig = 'pick';
+      if (this._sig !== sig) {
+        this._sig = sig;
+        this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card><div class="pick">${esc(t.pick)}</div></ha-card>`;
+      }
+      return;
+    }
+    const { by, device } = this._find();
+    const st = (k) => (by[k] ? h.states[by[k]] : undefined);
+    const num = (k) => {
+      const s = st(k);
+      const n = s ? parseFloat(s.state) : NaN;
+      return Number.isFinite(n) ? n : null;
+    };
+    const unit = (k) => st(k)?.attributes?.unit_of_measurement || '';
+    const fmt = (n, d = 0) => new Intl.NumberFormat(h.language || undefined, { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(n);
+    const withUnit = (k, d = 0) => (num(k) == null ? null : `${fmt(num(k), d)} <small>${esc(unit(k))}</small>`);
+
+    const odoKey = num('ev_odometer') != null ? 'ev_odometer' : 'odometer';
+    const battery = num('ev_battery');
+    const kw = num('ev_charging_power');
+    const charging = st('ev_charging')?.state === 'on';
+    const driving = st('ev_driving')?.state === 'on';
+    const hasEv = !!(st('ev_charging') || st('ev_driving') || battery != null);
+    const photo = Object.values(by).map((id) => h.states[id]).find((s) => s?.entity_id.startsWith('image.'));
+    const pic = photo?.attributes?.entity_picture;
+    const picUrl = pic ? (h.hassUrl ? h.hassUrl(pic) : pic) : null;
+    const odoAttr = st('odometer')?.attributes || {};
+    const title = this._config.name || device?.name_by_user || device?.name || odoAttr.friendly_name?.replace(/ Odometer$/i, '') || '';
+    const plate = odoAttr.plate;
+    const due = num('reminders_due') || 0;
+
+    let status = '';
+    if (hasEv) {
+      status = charging
+        ? `<span class="chip on">${icon('bolt', 14)}${esc(t.charging)}${kw ? ` · ${fmt(kw, 1)} kW` : ''}</span>`
+        : driving
+          ? `<span class="chip drive">${icon('road', 14)}${esc(t.driving)}</span>`
+          : `<span class="chip">${icon('car', 14)}${esc(t.parked)}</span>`;
+    }
+    const avgKey = ['avg_electric', 'avg_fuel', 'avg_lpg'].find((k) => num(k) != null);
+
+    const tiles = [];
+    tiles.push(`<div class="tile">${icon('gauge')}<div><b>${withUnit(odoKey, odoKey === 'ev_odometer' ? 0 : 0) ?? '—'}</b><span>${esc(t.odometer)}</span></div></div>`);
+    if (num('ev_last_drive_distance') != null) {
+      const per = num('ev_last_drive_consumption');
+      tiles.push(`<div class="tile">${icon('road')}<div><b>${withUnit('ev_last_drive_distance', 1)}</b><span>${esc(t.drive)}${per != null ? ` · ${fmt(per, 1)} ${esc(unit('ev_last_drive_consumption'))}` : ''}</span></div></div>`);
+    } else if (avgKey) {
+      tiles.push(`<div class="tile">${icon('road')}<div><b>${withUnit(avgKey, 1)}</b><span>${esc(t.average)}</span></div></div>`);
+    }
+    if (num('ev_last_charge_energy') != null) tiles.push(`<div class="tile">${icon('plug')}<div><b>${withUnit('ev_last_charge_energy', 1)}</b><span>${esc(t.charge)}</span></div></div>`);
+    tiles.push(`<div class="tile${due ? ' warn' : ''}">${icon('bell')}<div><b>${due ? esc(String(due)) : '✓'}</b><span>${esc(due ? t.due : t.nothing_due)}</span></div></div>`);
+
+    const bar = battery != null
+      ? `<div class="battery"><div class="bhead"><span>${esc(t.battery)}</span><b>${fmt(battery, 0)}%</b></div><div class="track"><div class="fill${charging ? ' on' : ''}${battery <= 15 && !charging ? ' low' : ''}" style="width:${Math.max(2, Math.min(100, battery))}%"></div></div></div>`
+      : '';
+
+    const sig = JSON.stringify([title, plate, picUrl, status, bar, tiles, this._hass.language]);
+    if (sig === this._sig) return;
+    this._sig = sig;
+    const hero = picUrl ? `<img src="${esc(picUrl)}" alt="">` : `<div class="noimg">${icon('car', 56)}</div>`;
+    this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>
+      <div class="hero">${hero}<div class="shade"></div>
+        <div class="top"><div><div class="name">${esc(title)}</div>${plate ? `<div class="plate">${esc(plate)}</div>` : ''}</div>${status}</div>
+      </div>
+      <div class="body">${bar}<div class="tiles">${tiles.join('')}</div></div>
+    </ha-card>`;
+  }
+}
+
+const CSS = `
+  :host { display: block; }
+  ha-card { overflow: hidden; }
+  .pick { padding: 24px; text-align: center; color: var(--secondary-text-color); }
+  .hero { position: relative; aspect-ratio: 16 / 9; background: var(--secondary-background-color); }
+  .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .noimg { height: 100%; display: flex; align-items: center; justify-content: center; color: var(--secondary-text-color); opacity: .5; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0) 62%, rgba(0,0,0,.35) 100%); pointer-events: none; }
+  .top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 14px 16px; color: #fff; }
+  .name { font-size: 1.25rem; font-weight: 600; line-height: 1.2; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+  .plate { margin-top: 4px; display: inline-block; font-size: .75rem; letter-spacing: .08em; padding: 1px 7px; border: 1px solid rgba(255,255,255,.7); border-radius: 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 500; white-space: nowrap; background: rgba(0,0,0,.55); color: #fff; backdrop-filter: blur(4px); }
+  .chip.on { background: #1f9d55; }
+  .chip.drive { background: var(--primary-color, #03a9f4); }
+  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .bhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; color: var(--secondary-text-color); font-size: .85rem; }
+  .bhead b { color: var(--primary-text-color); font-size: 1.1rem; }
+  .track { height: 8px; border-radius: 4px; background: var(--divider-color, rgba(127,127,127,.3)); overflow: hidden; }
+  .fill { height: 100%; border-radius: 4px; background: var(--primary-color, #03a9f4); transition: width .6s; }
+  .fill.on { background: #1f9d55; animation: pulse 2s ease-in-out infinite; }
+  .fill.low { background: #e03e3e; }
+  @keyframes pulse { 50% { opacity: .65; } }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 16px; }
+  .tile { display: flex; gap: 10px; align-items: center; color: var(--secondary-text-color); min-width: 0; }
+  .tile.warn { color: var(--warning-color, #ff9800); }
+  .tile div { display: flex; flex-direction: column; min-width: 0; }
+  .tile b { font-size: 1.05rem; font-weight: 600; color: var(--primary-text-color); }
+  .tile.warn b { color: inherit; }
+  .tile b small { font-size: .75rem; font-weight: 400; color: var(--secondary-text-color); }
+  .tile span { font-size: .75rem; line-height: 1.25; }
+`;
+
+class PitstopCardEditor extends HTMLElement {
+  setConfig(config) {
+    this._config = config;
+    this._draw();
+  }
+  set hass(hass) {
+    this._hass = hass;
+    this._draw();
+  }
+  _draw() {
+    if (!this._hass || !this._config) return;
+    const t = TEXT[(this._hass.language || 'en').split('-')[0]] || TEXT.en;
+    if (!this._form) {
+      this._form = document.createElement('ha-form');
+      this._form.addEventListener('value-changed', (e) => {
+        this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: e.detail.value }, bubbles: true, composed: true }));
+      });
+      this.appendChild(this._form);
+    }
+    this._form.hass = this._hass;
+    this._form.data = this._config;
+    this._form.schema = [
+      { name: 'entity', required: true, selector: { entity: { integration: 'pitstop' } } },
+      { name: 'name', selector: { text: {} } },
+    ];
+    this._form.computeLabel = (s) => (s.name === 'entity' ? t.entity : t.name);
+  }
+}
+
+if (!customElements.get('pitstop-card')) {
+  customElements.define('pitstop-card', PitstopCard);
+  customElements.define('pitstop-card-editor', PitstopCardEditor);
+  window.customCards = window.customCards || [];
+  window.customCards.push({ type: 'pitstop-card', name: 'Pitstop vehicle', description: 'Photo, status, battery, odometer and last drive of a Pitstop vehicle.', preview: false });
+}

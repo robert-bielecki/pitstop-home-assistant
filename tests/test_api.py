@@ -50,7 +50,21 @@ def test_parse_ev():
     assert odd.battery_pct is None and odd.charging is False and odd.drive_km is None and odd.charge_kwh is None
 
 
+def test_card_files_match_the_manifest():
+    import json
+    from pathlib import Path
+
+    base = Path(__file__).parent.parent / "custom_components" / "pitstop"
+    manifest = json.loads((base / "manifest.json").read_text())
+    const = (base / "const.py").read_text()
+    assert f'CARD_VERSION = "{manifest["version"]}"' in const, "the card version follows the integration version"
+    assert (base / "www" / "pitstop-card.js").is_file()
+    assert "pitstop-card" in (base / "www" / "pitstop-card.js").read_text()
+    assert set(manifest["dependencies"]) == {"http", "frontend"}
+
+
 if __name__ == "__main__":
+    test_card_files_match_the_manifest()
     test_parse_ev()
     test_parse_full()
     test_parse_odd_input_never_raises()

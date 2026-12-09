@@ -12,3 +12,7 @@ DEFAULT_URL = "https://ksqnrscsnzunzbvdwpjp.supabase.co/functions/v1/ha-api"
 UPDATE_MINUTES = 15
 # A connected car pushes every few minutes.
 UPDATE_MINUTES_EV = 5
+
+# The dashboard card is served by the integration itself, so there is no resource to add by hand.
+CARD_URL = "/pitstop/pitstop-card.js"
+CARD_VERSION = "0.3.0"

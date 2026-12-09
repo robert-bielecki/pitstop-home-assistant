@@ -31,6 +31,18 @@ One device per vehicle, with four sensors:
 
 Data refreshes every 15 minutes. A vehicle added in the app appears by itself; one that is deleted or archived turns unavailable.
 
+## The vehicle card
+The integration brings its own dashboard card, so there is nothing to install or add as a resource: a photo of the vehicle with its name and plate, a status chip (Charging with the power in kW, Driving or Parked), a battery bar, and tiles for the odometer, last drive, last charge and what is due. A vehicle without a connected car shows the photo, the odometer, the average consumption and what is due.
+
+Add it: open a dashboard, Edit, **Add card**, search for **Pitstop vehicle**, and pick any Pitstop entity of the vehicle (the photo, for example). The card finds the rest by itself. In YAML:
+
+```yaml
+type: custom:pitstop-card
+entity: image.my_car_photo
+name: My car   # optional
+```
+If the card is not offered after an update, reload the page (Ctrl+F5, or clear the app cache on the phone).
+
 ## If it stops
 - **Token revoked**: Home Assistant asks for a new one (Repairs / re-authenticate).
 - **Account not on Premium**: the sensors keep their last value and show an error in the log until the plan is renewed.
