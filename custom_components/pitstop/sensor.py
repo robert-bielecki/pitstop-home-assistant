@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass
-from homeassistant.const import UnitOfLength
+from homeassistant.const import PERCENTAGE, UnitOfEnergy, UnitOfLength, UnitOfPower
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -94,6 +94,69 @@ SENSORS: tuple[PitstopSensorDescription, ...] = (
         device_class=SensorDeviceClass.TIMESTAMP,
         value=lambda v: v.last_fill,
         attributes=lambda v: {k: x for k, x in (v.last_fill_details or {}).items() if x is not None},
+    ),
+    # Connected car (a vehicle only has these when its data is streamed into Pitstop; the brand does not matter).
+    PitstopSensorDescription(
+        key="ev_battery",
+        translation_key="ev_battery",
+        device_class=SensorDeviceClass.BATTERY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        value=lambda v: v.ev.battery_pct if v.ev else None,
+        present=lambda v: v.ev is not None and v.ev.battery_pct is not None,
+        attributes=lambda v: {"as_of": v.ev.battery_at.isoformat()} if v.ev and v.ev.battery_at else {},
+    ),
+    PitstopSensorDescription(
+        key="ev_odometer",
+        translation_key="ev_odometer",
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=UnitOfLength.KILOMETERS,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        suggested_display_precision=1,
+        value=lambda v: v.ev.odometer_km if v.ev else None,
+        present=lambda v: v.ev is not None and v.ev.odometer_km is not None,
+    ),
+    PitstopSensorDescription(
+        key="ev_charging_power",
+        translation_key="ev_charging_power",
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.KILO_WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        # Zero when it is not charging, so the graph falls back to the baseline after a charge.
+        value=lambda v: (v.ev.charging_kw or 0.0) if v.ev and v.ev.charging else 0.0,
+        present=lambda v: v.ev is not None,
+    ),
+    PitstopSensorDescription(
+        key="ev_last_drive_distance",
+        translation_key="ev_last_drive_distance",
+        device_class=SensorDeviceClass.DISTANCE,
+        native_unit_of_measurement=UnitOfLength.KILOMETERS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value=lambda v: v.ev.drive_km if v.ev else None,
+        present=lambda v: v.ev is not None and v.ev.drive_km is not None,
+        attributes=lambda v: {"ended": v.ev.drive_end.isoformat()} if v.ev and v.ev.drive_end else {},
+    ),
+    PitstopSensorDescription(
+        key="ev_last_drive_consumption",
+        translation_key="ev_last_drive_consumption",
+        native_unit_of_measurement="kWh/100 km",
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value=lambda v: v.ev.drive_kwh_per_100 if v.ev else None,
+        present=lambda v: v.ev is not None and v.ev.drive_kwh_per_100 is not None,
+    ),
+    PitstopSensorDescription(
+        key="ev_last_charge_energy",
+        translation_key="ev_last_charge_energy",
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value=lambda v: v.ev.charge_kwh if v.ev else None,
+        present=lambda v: v.ev is not None and v.ev.charge_kwh is not None,
+        attributes=lambda v: {"ended": v.ev.charge_end.isoformat()} if v.ev and v.ev.charge_end else {},
     ),
     PitstopSensorDescription(
         key="last_service",

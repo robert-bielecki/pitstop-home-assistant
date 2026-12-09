@@ -52,11 +52,37 @@
       },
       "cost_year": {
         "name": "Spent this year"
+      },
+      "ev_battery": {
+        "name": "Battery"
+      },
+      "ev_odometer": {
+        "name": "Odometer from the car"
+      },
+      "ev_charging_power": {
+        "name": "Charging power"
+      },
+      "ev_last_drive_distance": {
+        "name": "Last drive distance"
+      },
+      "ev_last_drive_consumption": {
+        "name": "Last drive consumption"
+      },
+      "ev_last_charge_energy": {
+        "name": "Last charge energy"
       }
     },
     "image": {
       "photo": {
         "name": "Photo"
+      }
+    },
+    "binary_sensor": {
+      "ev_charging": {
+        "name": "Charging"
+      },
+      "ev_driving": {
+        "name": "Driving"
       }
     }
   }

@@ -35,7 +35,23 @@ def test_parse_odd_input_never_raises():
     assert v.last_fill is None and v.name == "Vehicle"
 
 
+def test_parse_ev():
+    v = api.parse_summary({"vehicles": [{"id": "t", "ev": {
+        "battery_pct": 17.3, "battery_at_ms": 1796814483000, "odometer_km": 14805.5, "charging": True, "driving": False, "charging_kw": 10.4,
+        "last_drive": {"km": 54.5, "end_ms": 1796814483000, "kwh_per_100": 24.2}, "last_charge": {"kwh": 9.7, "end_ms": 1796404740000}}}]})[0]
+    t = v.ev
+    assert t.battery_pct == 17.3 and t.odometer_km == 14805.5 and t.charging and not t.driving and t.charging_kw == 10.4
+    assert t.drive_km == 54.5 and t.drive_kwh_per_100 == 24.2 and t.charge_kwh == 9.7 and t.drive_end.year == 2026
+    # No ev key, a null one or a wrong one: no car data, no error.
+    assert api.parse_summary({"vehicles": [{"id": "a"}]})[0].ev is None
+    assert api.parse_summary({"vehicles": [{"id": "a", "ev": None}]})[0].ev is None
+    assert api.parse_summary({"vehicles": [{"id": "a", "ev": "x"}]})[0].ev is None
+    odd = api.parse_summary({"vehicles": [{"id": "a", "ev": {"battery_pct": "x", "charging": "yes", "last_drive": 5, "last_charge": {"kwh": True}}}]})[0].ev
+    assert odd.battery_pct is None and odd.charging is False and odd.drive_km is None and odd.charge_kwh is None
+
+
 if __name__ == "__main__":
+    test_parse_ev()
     test_parse_full()
     test_parse_odd_input_never_raises()
     print("ok")

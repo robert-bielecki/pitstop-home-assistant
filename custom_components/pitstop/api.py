@@ -28,6 +28,23 @@ class Reminder:
 
 
 @dataclass
+class ConnectedCar:
+    """What a connected electric car reports (battery, charging, last drive and charge), whatever its brand. Every field may be missing."""
+
+    battery_pct: float | None = None
+    battery_at: datetime | None = None
+    odometer_km: float | None = None
+    charging: bool = False
+    driving: bool = False
+    charging_kw: float | None = None
+    drive_km: float | None = None
+    drive_kwh_per_100: float | None = None
+    drive_end: datetime | None = None
+    charge_kwh: float | None = None
+    charge_end: datetime | None = None
+
+
+@dataclass
 class Vehicle:
     id: str
     name: str
@@ -47,6 +64,31 @@ class Vehicle:
     last_service: datetime | None = None
     # This year's spending in the currency of the latest entry: (amount, currency).
     cost_year: tuple[float, str] | None = None
+    ev: ConnectedCar | None = None
+
+
+def _num(x: Any) -> float | None:
+    return float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) else None
+
+
+def _parse_ev(t: Any) -> ConnectedCar | None:
+    if not isinstance(t, dict):
+        return None
+    drive = t.get("last_drive") if isinstance(t.get("last_drive"), dict) else {}
+    charge = t.get("last_charge") if isinstance(t.get("last_charge"), dict) else {}
+    return ConnectedCar(
+        battery_pct=_num(t.get("battery_pct")),
+        battery_at=_when(t.get("battery_at_ms")),
+        odometer_km=_num(t.get("odometer_km")),
+        charging=t.get("charging") is True,
+        driving=t.get("driving") is True,
+        charging_kw=_num(t.get("charging_kw")),
+        drive_km=_num(drive.get("km")),
+        drive_kwh_per_100=_num(drive.get("kwh_per_100")),
+        drive_end=_when(drive.get("end_ms")),
+        charge_kwh=_num(charge.get("kwh")),
+        charge_end=_when(charge.get("end_ms")),
+    )
 
 
 def _when(ms: Any) -> datetime | None:
@@ -95,6 +137,7 @@ def parse_summary(data: dict[str, Any]) -> list[Vehicle]:
                 last_fill_details={k: fill.get(k) for k in ("kind", "amount", "cost", "currency")} if fill else None,
                 last_service=_when(v.get("last_service_ms")),
                 cost_year=(float(cost["amount"]), str(cost.get("currency") or "")) if cost and isinstance(cost.get("amount"), (int, float)) else None,
+                ev=_parse_ev(v.get("ev")),
             )
         )
     return vehicles

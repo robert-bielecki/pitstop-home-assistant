@@ -12,10 +12,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import InvalidToken, PitstopApi, PitstopError, PremiumRequired, Vehicle
-from .const import CONF_TOKEN, CONF_URL, DOMAIN, UPDATE_MINUTES
+from .const import CONF_TOKEN, CONF_URL, DOMAIN, UPDATE_MINUTES, UPDATE_MINUTES_EV
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.SENSOR, Platform.IMAGE]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.IMAGE]
 
 type PitstopConfigEntry = ConfigEntry[DataUpdateCoordinator[dict[str, Vehicle]]]
 
@@ -25,7 +25,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PitstopConfigEntry) -> b
 
     async def _update() -> dict[str, Vehicle]:
         try:
-            return {v.id: v for v in await api.summary()}
+            vehicles = {v.id: v for v in await api.summary()}
         except InvalidToken as err:
             # Revoked or mistyped: ask for a new token instead of retrying forever.
             raise ConfigEntryAuthFailed("The Pitstop token is not valid any more") from err
@@ -33,6 +33,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: PitstopConfigEntry) -> b
             raise UpdateFailed("Pitstop needs a Premium account to share data; it works again after renewal") from err
         except PitstopError as err:
             raise UpdateFailed(str(err)) from err
+        # A connected car streams every few minutes, so ask more often while there is one (a charge is worth watching).
+        coordinator.update_interval = timedelta(minutes=UPDATE_MINUTES_EV if any(v.ev for v in vehicles.values()) else UPDATE_MINUTES)
+        return vehicles
 
     coordinator = DataUpdateCoordinator[dict[str, Vehicle]](
         hass, _LOGGER, config_entry=entry, name=DOMAIN, update_method=_update, update_interval=timedelta(minutes=UPDATE_MINUTES)
