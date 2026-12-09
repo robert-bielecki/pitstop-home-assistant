@@ -67,7 +67,18 @@ class PitstopCard extends HTMLElement {
 
   _draw() {
     if (!this._config) return;
-    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: 'open' });
+      // A number, the battery bar or the status chip opens Home Assistant's own history graph of that entity.
+      const open = (e) => {
+        const el = e.target.closest?.('[data-e]');
+        if (!el || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: el.dataset.e }, bubbles: true, composed: true }));
+      };
+      this.shadowRoot.addEventListener('click', open);
+      this.shadowRoot.addEventListener('keydown', open);
+    }
     const h = this._hass;
     const t = this._t;
     if (!h) return;
@@ -106,27 +117,30 @@ class PitstopCard extends HTMLElement {
 
     let status = '';
     if (hasEv) {
+      const chipKey = charging ? 'ev_charging' : driving ? 'ev_driving' : 'ev_charging';
+      const chipAttr = by[chipKey] ? ` data-e="${esc(by[chipKey])}" role="button" tabindex="0"` : '';
       status = charging
-        ? `<span class="chip on">${icon('bolt', 14)}${esc(t.charging)}${kw ? ` · ${fmt(kw, 1)} kW` : ''}</span>`
+        ? `<span class="chip on"${chipAttr}>${icon('bolt', 14)}${esc(t.charging)}${kw ? ` · ${fmt(kw, 1)} kW` : ''}</span>`
         : driving
-          ? `<span class="chip drive">${icon('road', 14)}${esc(t.driving)}</span>`
-          : `<span class="chip">${icon('car', 14)}${esc(t.parked)}</span>`;
+          ? `<span class="chip drive"${chipAttr}>${icon('road', 14)}${esc(t.driving)}</span>`
+          : `<span class="chip"${chipAttr}>${icon('car', 14)}${esc(t.parked)}</span>`;
     }
     const avgKey = ['avg_electric', 'avg_fuel', 'avg_lpg'].find((k) => num(k) != null);
 
     const tiles = [];
-    tiles.push(`<div class="tile">${icon('gauge')}<div><b>${withUnit(odoKey, odoKey === 'ev_odometer' ? 0 : 0) ?? '—'}</b><span>${esc(t.odometer)}</span></div></div>`);
+    const tile = (key, cls = '') => `<div class="tile${cls}"${by[key] ? ` data-e="${esc(by[key])}" role="button" tabindex="0"` : ''}>`;
+    tiles.push(`${tile(odoKey)}${icon('gauge')}<div><b>${withUnit(odoKey, 0) ?? '—'}</b><span>${esc(t.odometer)}</span></div></div>`);
     if (num('ev_last_drive_distance') != null) {
       const per = num('ev_last_drive_consumption');
-      tiles.push(`<div class="tile">${icon('road')}<div><b>${withUnit('ev_last_drive_distance', 1)}</b><span>${esc(t.drive)}${per != null ? ` · ${fmt(per, 1)} ${esc(unit('ev_last_drive_consumption'))}` : ''}</span></div></div>`);
+      tiles.push(`${tile('ev_last_drive_distance')}${icon('road')}<div><b>${withUnit('ev_last_drive_distance', 1)}</b><span>${esc(t.drive)}${per != null ? ` · ${fmt(per, 1)} ${esc(unit('ev_last_drive_consumption'))}` : ''}</span></div></div>`);
     } else if (avgKey) {
-      tiles.push(`<div class="tile">${icon('road')}<div><b>${withUnit(avgKey, 1)}</b><span>${esc(t.average)}</span></div></div>`);
+      tiles.push(`${tile(avgKey)}${icon('road')}<div><b>${withUnit(avgKey, 1)}</b><span>${esc(t.average)}</span></div></div>`);
     }
-    if (num('ev_last_charge_energy') != null) tiles.push(`<div class="tile">${icon('plug')}<div><b>${withUnit('ev_last_charge_energy', 1)}</b><span>${esc(t.charge)}</span></div></div>`);
-    tiles.push(`<div class="tile${due ? ' warn' : ''}">${icon('bell')}<div><b>${due ? esc(String(due)) : '✓'}</b><span>${esc(due ? t.due : t.nothing_due)}</span></div></div>`);
+    if (num('ev_last_charge_energy') != null) tiles.push(`${tile('ev_last_charge_energy')}${icon('plug')}<div><b>${withUnit('ev_last_charge_energy', 1)}</b><span>${esc(t.charge)}</span></div></div>`);
+    tiles.push(`${tile('reminders_due', due ? ' warn' : '')}${icon('bell')}<div><b>${due ? esc(String(due)) : '✓'}</b><span>${esc(due ? t.due : t.nothing_due)}</span></div></div>`);
 
     const bar = battery != null
-      ? `<div class="battery"><div class="bhead"><span>${esc(t.battery)}</span><b>${fmt(battery, 0)}%</b></div><div class="track"><div class="fill${charging ? ' on' : ''}${battery <= 15 && !charging ? ' low' : ''}" style="width:${Math.max(2, Math.min(100, battery))}%"></div></div></div>`
+      ? `<div class="battery"${by.ev_battery ? ` data-e="${esc(by.ev_battery)}" role="button" tabindex="0"` : ''}><div class="bhead"><span>${esc(t.battery)}</span><b>${fmt(battery, 0)}%</b></div><div class="track"><div class="fill${charging ? ' on' : ''}${battery <= 15 && !charging ? ' low' : ''}" style="width:${Math.max(2, Math.min(100, battery))}%"></div></div></div>`
       : '';
 
     const sig = JSON.stringify([title, plate, picUrl, status, bar, tiles, this._hass.language]);
@@ -166,6 +180,8 @@ const CSS = `
   @keyframes pulse { 50% { opacity: .65; } }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 16px; }
   .tile { display: flex; gap: 10px; align-items: center; color: var(--secondary-text-color); min-width: 0; }
+  [data-e] { cursor: pointer; }
+  .tile[data-e]:hover b, .battery[data-e]:hover .bhead b { color: var(--primary-color, #03a9f4); }
   .tile.warn { color: var(--warning-color, #ff9800); }
   .tile div { display: flex; flex-direction: column; min-width: 0; }
   .tile b { font-size: 1.05rem; font-weight: 600; color: var(--primary-text-color); }

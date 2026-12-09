@@ -20,7 +20,7 @@ Home Assistant 2026.11 and newer have HACS built in, as the **Marketplace**. Old
 4. Make a token on the Pitstop web app, `https://mypitstop.app/labs/home-assistant` (testers only, a Premium account is needed), copy it (it is shown once) and paste it in Home Assistant. Leave the server address as it is.
 
 ## What you get
-One device per vehicle, with four sensors:
+One device per vehicle, with these sensors (and, for a connected car, battery, charging and driving too):
 
 | Sensor | State |
 | --- | --- |
