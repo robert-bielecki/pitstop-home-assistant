@@ -40,11 +40,11 @@ class PitstopCard extends HTMLElement {
     this._draw();
   }
   getCardSize() {
-    return 6;
+    return 4;
   }
   // Sections dashboards: the card fills the size it is given (the photo takes what the numbers leave).
   getGridOptions() {
-    return { columns: 12, rows: 7, min_columns: 6, min_rows: 5 };
+    return { columns: 12, rows: 4, min_columns: 6, min_rows: 4 };
   }
 
   get _t() {
@@ -130,11 +130,11 @@ class PitstopCard extends HTMLElement {
     const avgKey = ['avg_electric', 'avg_fuel', 'avg_lpg'].find((k) => num(k) != null);
 
     const tiles = [];
-    const tile = (key, cls = '') => `<div class="tile${cls}"${by[key] ? ` data-e="${esc(by[key])}" role="button" tabindex="0"` : ''}>`;
+    const tile = (key, cls = '', tip = '') => `<div class="tile${cls}"${tip ? ` title="${esc(tip)}"` : ''}${by[key] ? ` data-e="${esc(by[key])}" role="button" tabindex="0"` : ''}>`;
     tiles.push(`${tile(odoKey)}${icon('gauge')}<div><b>${withUnit(odoKey, 0) ?? '—'}</b><span>${esc(t.odometer)}</span></div></div>`);
     if (num('ev_last_drive_distance') != null) {
       const per = num('ev_last_drive_consumption');
-      tiles.push(`${tile('ev_last_drive_distance')}${icon('road')}<div><b>${withUnit('ev_last_drive_distance', 1)}</b><span>${esc(t.drive)}${per != null ? ` · ${fmt(per, 1)} ${esc(unit('ev_last_drive_consumption'))}` : ''}</span></div></div>`);
+      tiles.push(`${tile('ev_last_drive_distance', '', per != null ? `${fmt(per, 1)} ${unit('ev_last_drive_consumption')}` : '')}${icon('road')}<div><b>${withUnit('ev_last_drive_distance', 1)}</b><span>${esc(t.drive)}</span></div></div>`);
     } else if (avgKey) {
       tiles.push(`${tile(avgKey)}${icon('road')}<div><b>${withUnit(avgKey, 1)}</b><span>${esc(t.average)}</span></div></div>`);
     }
@@ -142,54 +142,61 @@ class PitstopCard extends HTMLElement {
     tiles.push(`${tile('reminders_due', due ? ' warn' : '')}${icon('bell')}<div><b>${due ? esc(String(due)) : '✓'}</b><span>${esc(due ? t.due : t.nothing_due)}</span></div></div>`);
 
     const bar = battery != null
-      ? `<div class="battery"${by.ev_battery ? ` data-e="${esc(by.ev_battery)}" role="button" tabindex="0"` : ''}><div class="bhead"><span>${esc(t.battery)}</span><b>${fmt(battery, 0)}%</b></div><div class="track"><div class="fill${charging ? ' on' : ''}${battery <= 15 && !charging ? ' low' : ''}" style="width:${Math.max(2, Math.min(100, battery))}%"></div></div></div>`
+      ? `<div class="battery"${by.ev_battery ? ` data-e="${esc(by.ev_battery)}" role="button" tabindex="0"` : ''} title="${esc(t.battery)}"><span class="bat"><i class="${charging ? 'on' : battery <= 15 ? 'low' : ''}" style="width:${Math.max(4, Math.min(100, battery))}%"></i></span><b class="${battery <= 15 && !charging ? 'low' : ''}">${fmt(battery, 0)}%</b></div>`
       : '';
 
     const sig = JSON.stringify([title, plate, picUrl, status, bar, tiles, this._hass.language]);
     if (sig === this._sig) return;
     this._sig = sig;
-    const hero = picUrl ? `<img src="${esc(picUrl)}" alt="">` : `<div class="noimg">${icon('car', 56)}</div>`;
+    const hero = picUrl ? `<img src="${esc(picUrl)}" alt="">` : `<div class="noimg">${icon('car', 40)}</div>`;
     this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>
-      <div class="hero">${hero}<div class="shade"></div>
-        <div class="top"><div><div class="name">${esc(title)}</div>${plate ? `<div class="plate">${esc(plate)}</div>` : ''}</div>${status}</div>
+      <div class="top">
+        <div class="info">
+          <div class="name">${esc(title)}</div>
+          ${bar}
+          <div class="meta">${status}${plate ? `<span class="plate">${esc(plate)}</span>` : ''}</div>
+        </div>
+        <div class="photo">${hero}</div>
       </div>
-      <div class="body">${bar}<div class="tiles">${tiles.join('')}</div></div>
+      <div class="tiles">${tiles.join('')}</div>
     </ha-card>`;
   }
 }
 
 const CSS = `
   :host { display: block; height: 100%; }
-  ha-card { overflow: hidden; height: 100%; display: flex; flex-direction: column; }
+  ha-card { overflow: hidden; height: 100%; display: flex; flex-direction: column; container-type: inline-size; }
   .pick { padding: 24px; text-align: center; color: var(--secondary-text-color); }
-  .hero { position: relative; aspect-ratio: 16 / 9; flex: 1 1 auto; min-height: 0; background: var(--secondary-background-color); }
-  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .top { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 46%; gap: 12px; padding: 14px 14px 10px; }
+  .info { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; }
+  .name { font-size: 1.15rem; font-weight: 600; line-height: 1.2; color: var(--primary-text-color); overflow-wrap: anywhere; }
+  .battery { display: flex; align-items: center; gap: 8px; }
+  .battery b { font-size: 1rem; color: var(--primary-text-color); }
+  .battery b.low { color: #e03e3e; }
+  .bat { position: relative; width: 56px; height: 18px; border-radius: 4px; background: var(--divider-color, rgba(127,127,127,.3)); overflow: hidden; flex: none; }
+  .bat i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--primary-color, #03a9f4); transition: width .6s; }
+  .bat i.on { background: #1f9d55; animation: pulse 2s ease-in-out infinite; }
+  .bat i.low { background: #e03e3e; }
+  @keyframes pulse { 50% { opacity: .6; } }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .plate { font-size: .72rem; letter-spacing: .08em; padding: 1px 6px; border: 1px solid var(--divider-color, rgba(127,127,127,.5)); border-radius: 4px; color: var(--secondary-text-color); }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: .75rem; font-weight: 500; white-space: nowrap; background: var(--secondary-background-color); color: var(--secondary-text-color); }
+  .chip.on { background: #1f9d55; color: #fff; }
+  .chip.drive { background: var(--primary-color, #03a9f4); color: #fff; }
+  .photo { position: relative; align-self: center; aspect-ratio: 3 / 2; min-height: 0; border-radius: 10px; overflow: hidden; background: var(--secondary-background-color); }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .noimg { height: 100%; display: flex; align-items: center; justify-content: center; color: var(--secondary-text-color); opacity: .5; }
-  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0) 62%, rgba(0,0,0,.35) 100%); pointer-events: none; }
-  .top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 14px 16px; color: #fff; }
-  .name { font-size: 1.25rem; font-weight: 600; line-height: 1.2; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
-  .plate { margin-top: 4px; display: inline-block; font-size: .75rem; letter-spacing: .08em; padding: 1px 7px; border: 1px solid rgba(255,255,255,.7); border-radius: 4px; }
-  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 500; white-space: nowrap; background: rgba(0,0,0,.55); color: #fff; backdrop-filter: blur(4px); }
-  .chip.on { background: #1f9d55; }
-  .chip.drive { background: var(--primary-color, #03a9f4); }
-  .body { flex: none; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
-  .bhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; color: var(--secondary-text-color); font-size: .85rem; }
-  .bhead b { color: var(--primary-text-color); font-size: 1.1rem; }
-  .track { height: 8px; border-radius: 4px; background: var(--divider-color, rgba(127,127,127,.3)); overflow: hidden; }
-  .fill { height: 100%; border-radius: 4px; background: var(--primary-color, #03a9f4); transition: width .6s; }
-  .fill.on { background: #1f9d55; animation: pulse 2s ease-in-out infinite; }
-  .fill.low { background: #e03e3e; }
-  @keyframes pulse { 50% { opacity: .65; } }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 16px; }
-  .tile { display: flex; gap: 10px; align-items: center; color: var(--secondary-text-color); min-width: 0; }
-  [data-e] { cursor: pointer; }
-  .tile[data-e]:hover b, .battery[data-e]:hover .bhead b { color: var(--primary-color, #03a9f4); }
+  .tiles { flex: none; display: flex; flex-wrap: wrap; gap: 1px; margin: 0 14px 14px; border-radius: 10px; overflow: hidden; background: var(--divider-color, rgba(127,127,127,.3)); }
+  .tile { box-sizing: border-box; flex: 1 1 64px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; text-align: center; color: var(--secondary-text-color); background: var(--ha-card-background, var(--card-background-color, #1c1c1c)); min-width: 0; }
+  .tile > div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .tile b { font-size: .95rem; font-weight: 600; color: var(--primary-text-color); }
+  .tile b small { font-size: .7rem; font-weight: 400; color: var(--secondary-text-color); }
+  .tile span { font-size: .7rem; line-height: 1.2; }
   .tile.warn { color: var(--warning-color, #ff9800); }
-  .tile div { display: flex; flex-direction: column; min-width: 0; }
-  .tile b { font-size: 1.05rem; font-weight: 600; color: var(--primary-text-color); }
   .tile.warn b { color: inherit; }
-  .tile b small { font-size: .75rem; font-weight: 400; color: var(--secondary-text-color); }
-  .tile span { font-size: .75rem; line-height: 1.25; }
+  [data-e] { cursor: pointer; }
+  .tile[data-e]:hover b, .battery[data-e]:hover b { color: var(--primary-color, #03a9f4); }
+  @container (max-width: 300px) { .top { grid-template-columns: minmax(0, 1fr) 40%; } }
 `;
 
 class PitstopCardEditor extends HTMLElement {
