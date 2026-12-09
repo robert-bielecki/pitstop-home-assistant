@@ -1,0 +1,39 @@
+# Pitstop for Home Assistant
+
+Shows your Pitstop vehicles in Home Assistant: odometer, reminders that are due, and when each vehicle was last filled up (or charged) and serviced. It only reads; nothing is written back.
+
+**Closed testing.** This is the Home Assistant integration for [Pitstop](https://mypitstop.app), the vehicle log app. It is being tested with a few people before Pitstop 1.3; the server only answers accounts on the tester list, so it does nothing for anyone else yet.
+
+## Install (HACS custom repository)
+1. HACS, menu (three dots), Custom repositories: add `https://github.com/robert-bielecki/pitstop-home-assistant`, category Integration.
+2. Install Pitstop, restart Home Assistant.
+3. Settings, Devices & services, Add integration, Pitstop.
+4. Make a token on the Pitstop web app, `https://mypitstop.app/labs/home-assistant` (testers only, a Premium account is needed), copy it (it is shown once) and paste it in Home Assistant. Leave the server address as it is.
+
+## What you get
+One device per vehicle, with four sensors:
+
+| Sensor | State |
+| --- | --- |
+| Odometer | kilometres (Home Assistant shows your own units) |
+| Reminders due | how many are overdue; the attribute `reminders` lists title, due date and due kilometres |
+| Last fill-up or charge | date and time |
+| Last service | date and time |
+
+Data refreshes every 15 minutes. A vehicle added in the app appears by itself; one that is deleted or archived turns unavailable.
+
+## If it stops
+- **Token revoked**: Home Assistant asks for a new one (Repairs / re-authenticate).
+- **Account not on Premium**: the sensors keep their last value and show an error in the log until the plan is renewed.
+
+## Automation example
+```yaml
+trigger:
+  - platform: numeric_state
+    entity_id: sensor.my_car_reminders_due
+    above: 0
+action:
+  - service: notify.mobile_app_phone
+    data:
+      message: "{{ state_attr('sensor.my_car_reminders_due', 'reminders') | map(attribute='title') | join(', ') }} is due"
+```

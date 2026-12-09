@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pitstop",
+        "description": "In the Pitstop app open Settings, Developer, Home Assistant tokens (a Premium account), make a token and paste it here. It only reads your garage.",
+        "data": {
+          "url": "Server address",
+          "token": "Access token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Pitstop token",
+        "description": "The token stopped working (revoked?). Make a new one in the app and paste it here.",
+        "data": {
+          "token": "Access token"
+        }
+      }
+    },
+    "error": {
+      "invalid_token": "The token is not valid. Check that you copied all of it and that it was not revoked.",
+      "premium_required": "The account behind this token is not on Premium, so its data is not in the cloud.",
+      "cannot_connect": "Could not reach the Pitstop server."
+    },
+    "abort": {
+      "already_configured": "This token is already set up.",
+      "reauth_successful": "The new token works."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "odometer": {
+        "name": "Odometer"
+      },
+      "reminders_due": {
+        "name": "Reminders due"
+      },
+      "last_fill": {
+        "name": "Last fill-up or charge"
+      },
+      "last_service": {
+        "name": "Last service"
+      },
+      "avg_fuel": {
+        "name": "Average consumption"
+      },
+      "avg_lpg": {
+        "name": "Average LPG consumption"
+      },
+      "avg_electric": {
+        "name": "Average energy use"
+      },
+      "cost_year": {
+        "name": "Spent this year"
+      }
+    },
+    "image": {
+      "photo": {
+        "name": "Photo"
+      }
+    }
+  }
+}
