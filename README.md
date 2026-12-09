@@ -34,13 +34,15 @@ Data refreshes every 15 minutes. A vehicle added in the app appears by itself; o
 ## The vehicle card
 The integration brings its own dashboard card, so there is nothing to install or add as a resource: a photo of the vehicle with its name and plate, a status chip (Charging with the power in kW, Driving or Parked), a battery bar, and tiles for the odometer, last drive, last charge and what is due. A vehicle without a connected car shows the photo, the odometer, the average consumption and what is due.
 
-Add it: open a dashboard, Edit, **Add card**, search for **Pitstop vehicle**, and pick any Pitstop entity of the vehicle (the photo, for example). The card finds the rest by itself. In YAML:
+Add it: open a dashboard, Edit, **Add card**, search for **Pitstop vehicle**, and choose the vehicle in the **Vehicle** field (it lists your Pitstop vehicles). In a sections dashboard the card fills the size you give it (it is 7 rows high to start with; resize it to taste, and the photo takes what the numbers leave). Tap a number, the battery bar or the status chip to see its history graph. In YAML:
 
 ```yaml
 type: custom:pitstop-card
-entity: image.my_car_photo
+device: <the vehicle's device id, easiest to pick in the editor>
 name: My car   # optional
 ```
+A card from 0.3.0 that names an entity (`entity: image.my_car_photo`) keeps working.
+
 If the card is not offered after an update, reload the page (Ctrl+F5, or clear the app cache on the phone).
 
 ## If it stops

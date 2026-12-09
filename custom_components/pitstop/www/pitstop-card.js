@@ -1,14 +1,14 @@
 /* Pitstop vehicle card for Home Assistant. Served by the integration itself (no resource to add).
  * type: custom:pitstop-card
- * entity: any Pitstop entity of the vehicle (the card finds the rest by itself)
+ * device: the vehicle (choose it in the card editor; an older `entity:` of the vehicle still works)
  * name: optional title
  */
 const TEXT = {
-  en: { charging: 'Charging', driving: 'Driving', parked: 'Parked', odometer: 'Odometer', drive: 'Last drive', charge: 'Last charge', battery: 'Battery', due: 'Due', nothing_due: 'Nothing due', average: 'Average', pick: 'Choose a Pitstop vehicle', entity: 'A Pitstop entity of the vehicle', name: 'Title (optional)' },
-  pl: { charging: 'Ładowanie', driving: 'W drodze', parked: 'Zaparkowany', odometer: 'Przebieg', drive: 'Ostatnia jazda', charge: 'Ostatnie ładowanie', battery: 'Bateria', due: 'Do zrobienia', nothing_due: 'Nic do zrobienia', average: 'Średnie', pick: 'Wybierz pojazd z Pitstop', entity: 'Encja Pitstop tego pojazdu', name: 'Tytuł (opcjonalnie)' },
-  de: { charging: 'Lädt', driving: 'Unterwegs', parked: 'Geparkt', odometer: 'Kilometerstand', drive: 'Letzte Fahrt', charge: 'Letztes Laden', battery: 'Akku', due: 'Fällig', nothing_due: 'Nichts fällig', average: 'Durchschnitt', pick: 'Pitstop-Fahrzeug wählen', entity: 'Eine Pitstop-Entität des Fahrzeugs', name: 'Titel (optional)' },
-  fr: { charging: 'En charge', driving: 'En route', parked: 'Stationné', odometer: 'Kilométrage', drive: 'Dernier trajet', charge: 'Dernière charge', battery: 'Batterie', due: 'À faire', nothing_due: 'Rien à faire', average: 'Moyenne', pick: 'Choisissez un véhicule Pitstop', entity: 'Une entité Pitstop du véhicule', name: 'Titre (facultatif)' },
-  es: { charging: 'Cargando', driving: 'En marcha', parked: 'Aparcado', odometer: 'Kilometraje', drive: 'Último trayecto', charge: 'Última carga', battery: 'Batería', due: 'Pendiente', nothing_due: 'Nada pendiente', average: 'Media', pick: 'Elige un vehículo de Pitstop', entity: 'Una entidad Pitstop del vehículo', name: 'Título (opcional)' },
+  en: { charging: 'Charging', driving: 'Driving', parked: 'Parked', odometer: 'Odometer', drive: 'Last drive', charge: 'Last charge', battery: 'Battery', due: 'Due', nothing_due: 'Nothing due', average: 'Average', pick: 'Choose a Pitstop vehicle', device: 'Vehicle', name: 'Title (optional)' },
+  pl: { charging: 'Ładowanie', driving: 'W drodze', parked: 'Zaparkowany', odometer: 'Przebieg', drive: 'Ostatnia jazda', charge: 'Ostatnie ładowanie', battery: 'Bateria', due: 'Do zrobienia', nothing_due: 'Nic do zrobienia', average: 'Średnie', pick: 'Wybierz pojazd z Pitstop', device: 'Pojazd', name: 'Tytuł (opcjonalnie)' },
+  de: { charging: 'Lädt', driving: 'Unterwegs', parked: 'Geparkt', odometer: 'Kilometerstand', drive: 'Letzte Fahrt', charge: 'Letztes Laden', battery: 'Akku', due: 'Fällig', nothing_due: 'Nichts fällig', average: 'Durchschnitt', pick: 'Pitstop-Fahrzeug wählen', device: 'Fahrzeug', name: 'Titel (optional)' },
+  fr: { charging: 'En charge', driving: 'En route', parked: 'Stationné', odometer: 'Kilométrage', drive: 'Dernier trajet', charge: 'Dernière charge', battery: 'Batterie', due: 'À faire', nothing_due: 'Rien à faire', average: 'Moyenne', pick: 'Choisissez un véhicule Pitstop', device: 'Véhicule', name: 'Titre (facultatif)' },
+  es: { charging: 'Cargando', driving: 'En marcha', parked: 'Aparcado', odometer: 'Kilometraje', drive: 'Último trayecto', charge: 'Última carga', battery: 'Batería', due: 'Pendiente', nothing_due: 'Nada pendiente', average: 'Media', pick: 'Elige un vehículo de Pitstop', device: 'Vehículo', name: 'Título (opcional)' },
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -27,9 +27,8 @@ class PitstopCard extends HTMLElement {
     return document.createElement('pitstop-card-editor');
   }
   static getStubConfig(hass) {
-    const id = Object.keys(hass?.entities || {}).find((e) => hass.entities[e].platform === 'pitstop' && e.startsWith('image.'))
-      || Object.keys(hass?.entities || {}).find((e) => hass.entities[e].platform === 'pitstop');
-    return { entity: id || '' };
+    const id = Object.keys(hass?.entities || {}).find((e) => hass.entities[e].platform === 'pitstop');
+    return { device: (id && hass.entities[id].device_id) || '' };
   }
   setConfig(config) {
     this._config = { ...config };
@@ -41,10 +40,11 @@ class PitstopCard extends HTMLElement {
     this._draw();
   }
   getCardSize() {
-    return 5;
+    return 6;
   }
+  // Sections dashboards: the card fills the size it is given (the photo takes what the numbers leave).
   getGridOptions() {
-    return { columns: 12, rows: 5, min_columns: 6 };
+    return { columns: 12, rows: 7, min_columns: 6, min_rows: 5 };
   }
 
   get _t() {
@@ -57,7 +57,8 @@ class PitstopCard extends HTMLElement {
     const h = this._hass;
     const ents = h.entities || {};
     const start = this._config.entity;
-    const dev = ents[start]?.device_id;
+    // The vehicle is a device; an older card that names one of its entities still works.
+    const dev = this._config.device || ents[start]?.device_id;
     const by = {};
     for (const [id, e] of Object.entries(ents)) {
       if (e.platform === 'pitstop' && (dev ? e.device_id === dev : id === start)) by[e.translation_key || id] = id;
@@ -82,7 +83,8 @@ class PitstopCard extends HTMLElement {
     const h = this._hass;
     const t = this._t;
     if (!h) return;
-    if (!this._config.entity || !h.states[this._config.entity]) {
+    const known = this._config.device ? Object.values(h.entities || {}).some((e) => e.device_id === this._config.device && e.platform === 'pitstop') : !!(this._config.entity && h.states[this._config.entity]);
+    if (!known) {
       const sig = 'pick';
       if (this._sig !== sig) {
         this._sig = sig;
@@ -157,11 +159,11 @@ class PitstopCard extends HTMLElement {
 }
 
 const CSS = `
-  :host { display: block; }
-  ha-card { overflow: hidden; }
+  :host { display: block; height: 100%; }
+  ha-card { overflow: hidden; height: 100%; display: flex; flex-direction: column; }
   .pick { padding: 24px; text-align: center; color: var(--secondary-text-color); }
-  .hero { position: relative; aspect-ratio: 16 / 9; background: var(--secondary-background-color); }
-  .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero { position: relative; aspect-ratio: 16 / 9; flex: 1 1 auto; min-height: 0; background: var(--secondary-background-color); }
+  .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .noimg { height: 100%; display: flex; align-items: center; justify-content: center; color: var(--secondary-text-color); opacity: .5; }
   .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0) 62%, rgba(0,0,0,.35) 100%); pointer-events: none; }
   .top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 14px 16px; color: #fff; }
@@ -170,7 +172,7 @@ const CSS = `
   .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 500; white-space: nowrap; background: rgba(0,0,0,.55); color: #fff; backdrop-filter: blur(4px); }
   .chip.on { background: #1f9d55; }
   .chip.drive { background: var(--primary-color, #03a9f4); }
-  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .body { flex: none; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
   .bhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; color: var(--secondary-text-color); font-size: .85rem; }
   .bhead b { color: var(--primary-text-color); font-size: 1.1rem; }
   .track { height: 8px; border-radius: 4px; background: var(--divider-color, rgba(127,127,127,.3)); overflow: hidden; }
@@ -212,10 +214,10 @@ class PitstopCardEditor extends HTMLElement {
     this._form.hass = this._hass;
     this._form.data = this._config;
     this._form.schema = [
-      { name: 'entity', required: true, selector: { entity: { integration: 'pitstop' } } },
+      { name: 'device', required: true, selector: { device: { integration: 'pitstop' } } },
       { name: 'name', selector: { text: {} } },
     ];
-    this._form.computeLabel = (s) => (s.name === 'entity' ? t.entity : t.name);
+    this._form.computeLabel = (s) => (s.name === 'device' ? t.device : t.name);
   }
 }
 

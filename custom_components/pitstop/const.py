@@ -15,4 +15,4 @@ UPDATE_MINUTES_EV = 5
 
 # The dashboard card is served by the integration itself, so there is no resource to add by hand.
 CARD_URL = "/pitstop/pitstop-card.js"
-CARD_VERSION = "0.3.1"
+CARD_VERSION = "0.3.2"
