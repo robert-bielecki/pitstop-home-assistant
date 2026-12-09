@@ -4,9 +4,18 @@ Shows your Pitstop vehicles in Home Assistant: odometer, reminders that are due,
 
 **Closed testing.** This is the Home Assistant integration for [Pitstop](https://mypitstop.app), the vehicle log app. It is being tested with a few people before Pitstop 1.3; the server only answers accounts on the tester list, so it does nothing for anyone else yet.
 
-## Install (HACS custom repository)
+## Install
+Home Assistant 2026.11 and newer have HACS built in, as the **Marketplace**. Older versions use the separate HACS add-on. Either way you add this repository as a custom repository:
+
+**Home Assistant 2026.11 or newer**
+1. Settings, Marketplace, **Add from link** (top right). Enter `https://github.com/robert-bielecki/pitstop-home-assistant`. If asked for the type, choose Integration. If it asks you to connect GitHub, do that first.
+2. Install Pitstop, then restart Home Assistant.
+
+**Older versions with HACS**
 1. HACS, menu (three dots), Custom repositories: add `https://github.com/robert-bielecki/pitstop-home-assistant`, category Integration.
-2. Install Pitstop, restart Home Assistant.
+2. Install Pitstop, then restart Home Assistant.
+
+**Then (both)**
 3. Settings, Devices & services, Add integration, Pitstop.
 4. Make a token on the Pitstop web app, `https://mypitstop.app/labs/home-assistant` (testers only, a Premium account is needed), copy it (it is shown once) and paste it in Home Assistant. Leave the server address as it is.
 
