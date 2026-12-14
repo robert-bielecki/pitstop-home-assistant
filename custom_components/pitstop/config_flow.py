@@ -1,4 +1,4 @@
-"""Setting up Pitstop: the address of the read API and a personal access token made in the app."""
+"""Setting up Pitstop: the address of the API and a personal access token made in the app. Reconfigure changes either one later."""
 from __future__ import annotations
 
 import hashlib
@@ -64,3 +64,25 @@ class PitstopConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 return self.async_update_reload_and_abort(entry, data_updates={CONF_TOKEN: token})
         return self.async_show_form(step_id="reauth_confirm", data_schema=vol.Schema({vol.Required(CONF_TOKEN): str}), errors=errors)
+
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Change the address or the token of a working connection (for example to a token that can write), without removing it:
+        the vehicles, their entities and the dashboard cards stay as they are. An empty token keeps the current one."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            url = user_input[CONF_URL].strip().rstrip("/")
+            token = (user_input.get(CONF_TOKEN) or "").strip() or entry.data[CONF_TOKEN]
+            unique_id = _unique_id(token)
+            other = self.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, unique_id)
+            if other is not None and other.entry_id != entry.entry_id:
+                return self.async_abort(reason="already_configured")
+            if error := await self._check(url, token):
+                errors["base"] = error
+            else:
+                return self.async_update_reload_and_abort(entry, unique_id=unique_id, data_updates={CONF_URL: url, CONF_TOKEN: token})
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema({vol.Required(CONF_URL, default=entry.data[CONF_URL]): str, vol.Optional(CONF_TOKEN): str}),
+            errors=errors,
+        )

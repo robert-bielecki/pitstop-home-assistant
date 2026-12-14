@@ -15,6 +15,14 @@
         "data": {
           "token": "Access token"
         }
+      },
+      "reconfigure": {
+        "title": "Pitstop connection",
+        "description": "Change the server address or the token. Leave the token empty to keep the current one. To let Home Assistant write, paste a token made with \"Can write too\". The vehicles and your dashboard cards stay as they are.",
+        "data": {
+          "url": "Server address",
+          "token": "New access token (optional)"
+        }
       }
     },
     "error": {
@@ -24,7 +32,8 @@
     },
     "abort": {
       "already_configured": "This token is already set up.",
-      "reauth_successful": "The new token works."
+      "reauth_successful": "The new token works.",
+      "reconfigure_successful": "The connection was updated."
     }
   },
   "entity": {

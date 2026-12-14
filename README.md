@@ -76,6 +76,9 @@ action:
       ref: "{{ now().strftime('%Y%m%d%H%M') }}"
 ```
 
+## Changing the token or the address later (0.4.2)
+Settings, Devices & services, Pitstop, the three dots, **Reconfigure**. Change the server address, the token or both; leave the token empty to keep the current one. Use it to move to a token made with **Can write too**, so the Odometer (set) number and the writing services appear. The new token is checked first; if the server refuses it, nothing changes. The vehicles, their entities and your dashboard cards stay as they are, so there is nothing to remove and add again. A token works only with the address of the account that made it.
+
 ## If it stops
 - **Token revoked**: Home Assistant asks for a new one (Repairs / re-authenticate).
 - **Account not on Premium**: the sensors keep their last value and show an error in the log until the plan is renewed.
