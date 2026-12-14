@@ -1,0 +1,184 @@
+set_odometer:
+  name: Set odometer
+  description: Set a vehicle's odometer in Pitstop. It never goes down, and a jump of more than 5 000 km is refused. Needs a token that can write.
+  target:
+    entity:
+      integration: pitstop
+  fields:
+    km:
+      name: Odometer
+      description: The reading in kilometres.
+      required: true
+      example: 52340
+      selector:
+        number:
+          min: 1
+          max: 3000000
+          mode: box
+          unit_of_measurement: km
+
+add_fill_up:
+  name: Add fill-up
+  description: Add a petrol, diesel or LPG fill-up to a vehicle in Pitstop. Needs a token that can write.
+  target:
+    entity:
+      integration: pitstop
+  fields:
+    amount:
+      name: Litres
+      required: true
+      example: 38.4
+      selector:
+        number:
+          min: 0.1
+          max: 1000
+          step: any
+          mode: box
+          unit_of_measurement: L
+    cost:
+      name: Cost
+      description: The total paid. Leave empty to add it later in the app.
+      example: 251.3
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: any
+          mode: box
+    currency:
+      name: Currency
+      description: A three-letter code. Left empty, the currency of the vehicle's latest entry is used.
+      example: PLN
+      selector:
+        text:
+    kind:
+      name: Fuel
+      description: "Petrol or diesel (fuel) or LPG. Left empty: fuel."
+      default: fuel
+      selector:
+        select:
+          options:
+            - fuel
+            - lpg
+    full_tank:
+      name: Filled to full
+      default: true
+      selector:
+        boolean:
+    odometer:
+      name: Odometer
+      description: Left empty, the vehicle's current odometer is used.
+      selector:
+        number:
+          min: 1
+          max: 3000000
+          mode: box
+          unit_of_measurement: km
+    date:
+      name: Date and time
+      description: Left empty, now.
+      selector:
+        datetime:
+    place:
+      name: Place
+      selector:
+        text:
+    note:
+      name: Note
+      selector:
+        text:
+    ref:
+      name: Reference
+      description: Any text that is the same for the same fill-up. Sending it twice with the same reference adds it once, so an automation can retry safely.
+      selector:
+        text:
+
+add_charge:
+  name: Add charge
+  description: Add a charge of an electric or plug-in hybrid vehicle to Pitstop. Needs a token that can write.
+  target:
+    entity:
+      integration: pitstop
+  fields:
+    amount:
+      name: Energy
+      description: What the charger delivered (the wall energy).
+      required: true
+      example: 24.6
+      selector:
+        number:
+          min: 0.1
+          max: 500
+          step: any
+          mode: box
+          unit_of_measurement: kWh
+    cost:
+      name: Cost
+      example: 29.8
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: any
+          mode: box
+    currency:
+      name: Currency
+      example: PLN
+      selector:
+        text:
+    start:
+      name: Started
+      description: Left empty, now.
+      selector:
+        datetime:
+    end:
+      name: Ended
+      selector:
+        datetime:
+    odometer:
+      name: Odometer
+      selector:
+        number:
+          min: 1
+          max: 3000000
+          mode: box
+          unit_of_measurement: km
+    battery_start:
+      name: Battery at the start
+      selector:
+        number:
+          min: 0
+          max: 100
+          mode: box
+          unit_of_measurement: "%"
+    battery_end:
+      name: Battery at the end
+      selector:
+        number:
+          min: 0
+          max: 100
+          mode: box
+          unit_of_measurement: "%"
+    battery_kwh:
+      name: Energy into the battery
+      description: If the car reports it (usually a little less than the wall energy).
+      selector:
+        number:
+          min: 0
+          max: 500
+          step: any
+          mode: box
+          unit_of_measurement: kWh
+    place:
+      name: Place
+      selector:
+        text:
+    note:
+      name: Note
+      selector:
+        text:
+    ref:
+      name: Reference
+      description: Any text that is the same for the same charge. Sending it twice with the same reference adds it once.
+      selector:
+        text:

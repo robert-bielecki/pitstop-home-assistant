@@ -69,3 +69,77 @@ if __name__ == "__main__":
     test_parse_full()
     test_parse_odd_input_never_raises()
     print("ok")
+
+
+# --- writing (needs only aiohttp: a small server stands in for the API) ---------------------------------------------------------------------------------------------
+
+def _run_write_checks():
+    import asyncio
+    import aiohttp
+    from aiohttp import web
+
+    seen = []
+
+    async def handler(request):
+        body = await request.json()
+        seen.append((request.headers.get("Authorization"), body))
+        if request.headers.get("Authorization") == "Bearer READ":
+            return web.json_response({"ok": False, "error": "read_only_token"}, status=403)
+        if body["action"] == "odometer":
+            if body["km"] < 100:
+                return web.json_response({"ok": False, "error": "odometer_lower", "current_km": 100}, status=409)
+            return web.json_response({"ok": True, "odometer_km": body["km"], "changed": True})
+        if body["kind"] == "lpg":
+            return web.json_response({"ok": False, "error": "bad_kind", "allowed": ["fuel"]}, status=400)
+        return web.json_response({"ok": True, "id": "x", "duplicate": False, "odometer_km": 100})
+
+    async def main():
+        app = web.Application()
+        app.router.add_post("/", handler)
+        runner = web.AppRunner(app)
+        await runner.setup()
+        site = web.TCPSite(runner, "127.0.0.1", 0)
+        await site.start()
+        port = site._server.sockets[0].getsockname()[1]
+        url = f"http://127.0.0.1:{port}/"
+        async with aiohttp.ClientSession() as session:
+            w = api.PitstopApi(session, url, "WRITE")
+            assert (await w.set_odometer("v1", 150.0))["ok"] is True
+            assert seen[-1] == ("Bearer WRITE", {"action": "odometer", "vehicle_id": "v1", "km": 150.0})
+            r = await w.add_entry("v1", "electric", 12.5, cost=15.0, currency=None, km=None, soc_start=30.0, ref="a")
+            assert r["duplicate"] is False
+            # None values are not sent, so the server's own defaults apply (currency of the latest entry, the vehicle's odometer).
+            assert seen[-1][1] == {"action": "entry", "vehicle_id": "v1", "kind": "electric", "amount": 12.5, "cost": 15.0, "soc_start": 30.0, "ref": "a"}
+            try:
+                await w.set_odometer("v1", 50.0)
+                raise AssertionError("should be refused")
+            except api.Rejected as err:
+                assert err.code == "odometer_lower" and err.details == {"current_km": 100}
+                assert "100 km" in api.rejected_message(err)
+            try:
+                await w.add_entry("v1", "lpg", 10.0)
+                raise AssertionError("should be refused")
+            except api.Rejected as err:
+                assert "fuel" in api.rejected_message(err)
+            try:
+                await api.PitstopApi(session, url, "READ").set_odometer("v1", 1.0)
+                raise AssertionError("should be refused")
+            except api.ReadOnlyToken:
+                pass
+            # A server that is not there is a PitstopError, never a crash.
+            try:
+                await api.PitstopApi(session, "http://127.0.0.1:1/", "WRITE").set_odometer("v1", 1.0)
+                raise AssertionError("should fail")
+            except api.PitstopError:
+                pass
+        await runner.cleanup()
+
+    asyncio.run(main())
+
+
+def test_write():
+    _run_write_checks()
+
+
+def test_rejected_message_unknown_code():
+    assert "weird" in api.rejected_message(api.Rejected("weird"))

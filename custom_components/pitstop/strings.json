@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Pitstop",
-        "description": "In the Pitstop app open Settings, Developer, Home Assistant tokens (a Premium account), make a token and paste it here. It only reads your garage.",
+        "description": "In the Pitstop app open Settings, Developer, Home Assistant tokens (a Premium account), make a token and paste it here. A token that can only read shows your garage; one made with \"Can write too\" also lets Home Assistant set the odometer and add fill-ups and charges.",
         "data": {
           "url": "Server address",
           "token": "Access token"
@@ -83,6 +83,101 @@
       },
       "ev_driving": {
         "name": "Driving"
+      }
+    },
+    "number": {
+      "odometer_set": {
+        "name": "Odometer (set)"
+      }
+    }
+  },
+  "services": {
+    "set_odometer": {
+      "name": "Set odometer",
+      "description": "Set a vehicle's odometer in Pitstop. It never goes down, and a jump of more than 5 000 km is refused. Needs a token that can write.",
+      "fields": {
+        "km": {
+          "name": "Odometer",
+          "description": "The reading in kilometres."
+        }
+      }
+    },
+    "add_fill_up": {
+      "name": "Add fill-up",
+      "description": "Add a petrol, diesel or LPG fill-up to a vehicle in Pitstop. Needs a token that can write.",
+      "fields": {
+        "amount": {
+          "name": "Litres"
+        },
+        "cost": {
+          "name": "Cost"
+        },
+        "currency": {
+          "name": "Currency"
+        },
+        "kind": {
+          "name": "Fuel"
+        },
+        "full_tank": {
+          "name": "Filled to full"
+        },
+        "odometer": {
+          "name": "Odometer"
+        },
+        "date": {
+          "name": "Date and time"
+        },
+        "place": {
+          "name": "Place"
+        },
+        "note": {
+          "name": "Note"
+        },
+        "ref": {
+          "name": "Reference"
+        }
+      }
+    },
+    "add_charge": {
+      "name": "Add charge",
+      "description": "Add a charge of an electric or plug-in hybrid vehicle to Pitstop. Needs a token that can write.",
+      "fields": {
+        "amount": {
+          "name": "Energy"
+        },
+        "cost": {
+          "name": "Cost"
+        },
+        "currency": {
+          "name": "Currency"
+        },
+        "start": {
+          "name": "Started"
+        },
+        "end": {
+          "name": "Ended"
+        },
+        "odometer": {
+          "name": "Odometer"
+        },
+        "battery_start": {
+          "name": "Battery at the start"
+        },
+        "battery_end": {
+          "name": "Battery at the end"
+        },
+        "battery_kwh": {
+          "name": "Energy into the battery"
+        },
+        "place": {
+          "name": "Place"
+        },
+        "note": {
+          "name": "Note"
+        },
+        "ref": {
+          "name": "Reference"
+        }
       }
     }
   }

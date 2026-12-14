@@ -13,17 +13,19 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from . import services as pitstop_services
 from .api import InvalidToken, PitstopApi, PitstopError, PremiumRequired, Vehicle
 from .const import CARD_URL, CARD_VERSION, CONF_TOKEN, CONF_URL, DOMAIN, UPDATE_MINUTES, UPDATE_MINUTES_EV
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.IMAGE]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.IMAGE, Platform.NUMBER]
 
 type PitstopConfigEntry = ConfigEntry[DataUpdateCoordinator[dict[str, Vehicle]]]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Serve the vehicle card and load it on every dashboard (a failure here never stops the sensors)."""
+    """Serve the vehicle card and load it on every dashboard (a failure here never stops the sensors), and register the writing services."""
+    pitstop_services.async_register(hass)
     try:
         from homeassistant.components.frontend import add_extra_js_url
         from homeassistant.components.http import StaticPathConfig
@@ -57,9 +59,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: PitstopConfigEntry) -> b
     )
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = api
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: PitstopConfigEntry) -> bool:
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
+    return unloaded

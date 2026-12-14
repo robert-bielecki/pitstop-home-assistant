@@ -20,6 +20,51 @@ class PremiumRequired(PitstopError):
     """The account's plan is not Premium (HTTP 402); it works again on renewal."""
 
 
+class ReadOnlyToken(PitstopError):
+    """The token was made without the write scope (HTTP 403): make a new one with "Can write too" switched on."""
+
+
+class Rejected(PitstopError):
+    """The server refused a value (HTTP 400, 404, 409 or 429). `code` says why (for example `odometer_lower`); `details` holds extras such as `current_km`."""
+
+    def __init__(self, code: str, details: dict[str, Any] | None = None) -> None:
+        super().__init__(code)
+        self.code = code
+        self.details = details or {}
+
+
+# What a person is told for each code the server answers with; {current_km} and {max_jump_km} come from the answer.
+REJECTED_TEXT = {
+    "odometer_lower": "The odometer is {current_km} km already; it cannot go down.",
+    "odometer_jump": "That is more than {max_jump_km} km above the current {current_km} km. Check the value (miles or km?).",
+    "bad_km": "The odometer must be a number of kilometres.",
+    "bad_kind": "This vehicle cannot take that kind of entry (it uses: {allowed}).",
+    "bad_amount": "The amount must be a number above zero.",
+    "bad_cost": "The cost must be a number, zero or more.",
+    "bad_currency": "The currency must be a three-letter code such as PLN.",
+    "bad_date": "The date must be in the past (or now).",
+    "bad_end": "The end time must be after the start and not in the future.",
+    "bad_soc": "Battery levels must be between 0 and 100 and are for charges only.",
+    "bad_battery_kwh": "Battery energy is for charges only, and must be between 0 and 500 kWh.",
+    "vehicle_not_found": "That vehicle is not in the garage this token covers, or you cannot edit it.",
+    "rate_limited": "Too many writes in the last hour. Try again later.",
+    "bad_vehicle": "The vehicle id is not valid.",
+    "bad_request": "The request could not be read.",
+}
+
+
+def rejected_message(err: "Rejected") -> str:
+    """A sentence for a refused write."""
+    text = REJECTED_TEXT.get(err.code, "The server refused it ({code}).")
+    allowed = err.details.get("allowed")
+    return text.format(
+        code=err.code,
+        current_km=err.details.get("current_km", "?"),
+        max_jump_km=err.details.get("max_jump_km", "?"),
+        allowed=", ".join(allowed) if isinstance(allowed, list) else "?",
+    )
+
+
 @dataclass
 class Reminder:
     title: str
@@ -150,6 +195,8 @@ class PitstopApi:
         self._session = session
         self._url = url
         self._token = token
+        # Whether the token may write (odometer, fill-ups, charges); known after the first summary.
+        self.can_write = False
 
     async def image(self, vehicle_id: str) -> tuple[bytes, str] | None:
         """The vehicle's photo and its content type, or None when it has none."""
@@ -179,4 +226,39 @@ class PitstopApi:
             raise PitstopError(str(err)) from err
         if not isinstance(data, dict) or data.get("status") != "ok":
             raise PitstopError("unexpected answer")
+        self.can_write = data.get("scope") == "write"
         return parse_summary(data)
+
+    async def _write(self, body: dict[str, Any]) -> dict[str, Any]:
+        try:
+            async with self._session.post(
+                self._url, json=body, headers={"Authorization": f"Bearer {self._token}"}, timeout=aiohttp.ClientTimeout(total=20)
+            ) as res:
+                data = await res.json(content_type=None)
+                status = res.status
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise PitstopError(str(err)) from err
+        if status == 401:
+            raise InvalidToken
+        if status == 402:
+            raise PremiumRequired
+        if status == 403:
+            raise ReadOnlyToken
+        if not isinstance(data, dict):
+            raise PitstopError(f"HTTP {status}")
+        if status == 200 and data.get("ok") is True:
+            return data
+        if isinstance(data.get("error"), str):
+            raise Rejected(data["error"], {k: x for k, x in data.items() if k not in ("ok", "error")})
+        raise PitstopError(f"HTTP {status}")
+
+    async def set_odometer(self, vehicle_id: str, km: float) -> dict[str, Any]:
+        """Sets the vehicle's odometer. Never lower than it is now; a jump of more than 5 000 km is refused."""
+        return await self._write({"action": "odometer", "vehicle_id": vehicle_id, "km": km})
+
+    async def add_entry(self, vehicle_id: str, kind: str, amount: float, **fields: Any) -> dict[str, Any]:
+        """Adds a fill-up (`fuel`, `lpg`) or a charge (`electric`). Optional fields: cost, currency, date_ms, end_ms, km, is_full, place, note,
+        battery_kwh, soc_start, soc_end and `ref` (the same ref twice adds it once, so an automation can retry safely). None values are left out."""
+        body = {"action": "entry", "vehicle_id": vehicle_id, "kind": kind, "amount": amount}
+        body.update({k: v for k, v in fields.items() if v is not None})
+        return await self._write(body)
