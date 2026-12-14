@@ -456,12 +456,18 @@ class PitstopCardEditor extends HTMLElement {
   }
 }
 
-if (!customElements.get('pitstop-card')) {
-  customElements.define('pitstop-card', PitstopCard);
-  customElements.define('pitstop-card-editor', PitstopCardEditor);
-  customElements.define('pitstop-add-card', PitstopAddCard);
-  window.customCards = window.customCards || [];
-  window.customCards.push({ type: 'pitstop-card', name: 'Pitstop vehicle', description: 'Photo, status, battery, odometer and last drive of a Pitstop vehicle.', preview: false });
-  window.customCards.push({ type: 'pitstop-add-card', name: 'Pitstop: add entry', description: 'Set the odometer or add a fill-up or a charge to a Pitstop vehicle (needs a token that can write).', preview: false });
-  window.__pitstop = { buildCall, readNumber, readWhen, tabsFor };
-}
+// Each element is defined on its own. One guard around all of them meant that an older copy of this file (a leftover dashboard resource,
+// a cached copy) that had already defined `pitstop-card` made this one skip `pitstop-add-card` too: "Custom element doesn't exist".
+const defineOnce = (name, cls) => {
+  if (!customElements.get(name)) customElements.define(name, cls);
+};
+defineOnce('pitstop-card', PitstopCard);
+defineOnce('pitstop-card-editor', PitstopCardEditor);
+defineOnce('pitstop-add-card', PitstopAddCard);
+window.customCards = window.customCards || [];
+const listCard = (card) => {
+  if (!window.customCards.some((c) => c.type === card.type)) window.customCards.push(card);
+};
+listCard({ type: 'pitstop-card', name: 'Pitstop vehicle', description: 'Photo, status, battery, odometer and last drive of a Pitstop vehicle.', preview: false });
+listCard({ type: 'pitstop-add-card', name: 'Pitstop: add entry', description: 'Set the odometer or add a fill-up or a charge to a Pitstop vehicle (needs a token that can write).', preview: false });
+window.__pitstop = { buildCall, readNumber, readWhen, tabsFor };

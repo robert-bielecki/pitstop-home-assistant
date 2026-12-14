@@ -25,6 +25,26 @@ const { readNumber, readWhen } = P;
 assert.ok(defined['pitstop-card'] && defined['pitstop-add-card'] && defined['pitstop-card-editor'], 'both cards and the editor are registered');
 assert.equal(sandbox.window.customCards.length, 2);
 
+// An older copy of the file (a leftover dashboard resource, a cached copy) got there first and defined `pitstop-card`:
+// the add card must still be registered, and nothing is listed twice.
+{
+  const early = { 'pitstop-card': class OldCard {} };
+  const old = {
+    window: { customCards: [{ type: 'pitstop-card', name: 'Pitstop vehicle' }] },
+    HTMLElement: class {},
+    customElements: { get: (n) => early[n], define: (n, c) => { early[n] = c; } },
+    document: { createElement: () => ({}) },
+    CustomEvent: class {},
+    Intl,
+  };
+  old.window.window = old.window;
+  vm.createContext(old);
+  vm.runInContext(readFileSync(new URL('../custom_components/pitstop/www/pitstop-card.js', import.meta.url), 'utf8'), old);
+  assert.ok(early['pitstop-add-card'], 'the add card is defined although pitstop-card was already there');
+  assert.equal(early['pitstop-card'].name, 'OldCard', 'the card that was there first is left alone');
+  assert.deepEqual(old.window.customCards.map((c) => c.type), ['pitstop-card', 'pitstop-add-card']);
+}
+
 // numbers: a decimal comma, spaces, nonsense
 assert.equal(readNumber('38,4'), 38.4);
 assert.equal(readNumber(' 38.4 '), 38.4);
