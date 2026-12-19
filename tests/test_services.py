@@ -47,3 +47,24 @@ def test_schemas_reject_nonsense():
         svc.SCHEMAS["add_charge"]({"entity_id": ["sensor.a"], "amount": 5, "battery_start": 120})
     with pytest.raises(vol.Invalid):
         svc.SCHEMAS["set_odometer"]({"entity_id": ["sensor.a"], "km": -5})
+
+
+def test_a_write_while_premium_is_off_says_so(monkeypatch):
+    """A lapsed plan answers 402 to a write too: the message names the plan, not a generic "could not be reached"."""
+    import asyncio
+    from types import SimpleNamespace
+
+    from homeassistant.exceptions import ServiceValidationError
+    from pitstop.api import PremiumRequired
+    from pitstop.const import DOMAIN, PREMIUM_OFF
+
+    class Api:
+        async def set_odometer(self, vehicle_id, km):
+            raise PremiumRequired
+
+    monkeypatch.setattr(svc, "_targets", lambda hass, ids: [("entry-1", "vehicle-1")])
+    hass = SimpleNamespace(data={DOMAIN: {"entry-1": Api()}})
+    call = SimpleNamespace(service="set_odometer", data={"entity_id": ["number.my_car_odometer"], "km": 1000.0})
+    with pytest.raises(ServiceValidationError) as err:
+        asyncio.run(svc._handle(hass, call))
+    assert str(err.value) == PREMIUM_OFF and "Premium" in PREMIUM_OFF

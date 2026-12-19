@@ -10,8 +10,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
 
 from . import PitstopConfigEntry
-from .api import PitstopApi, PitstopError, Rejected, Vehicle, rejected_message
-from .const import DOMAIN
+from .api import PitstopApi, PitstopError, PremiumRequired, Rejected, Vehicle, rejected_message
+from .const import DOMAIN, PREMIUM_OFF
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PitstopConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -63,6 +63,8 @@ class PitstopOdometerNumber(CoordinatorEntity[DataUpdateCoordinator[dict[str, Ve
     async def async_set_native_value(self, value: float) -> None:
         try:
             await self._api.set_odometer(self._vehicle_id, value)
+        except PremiumRequired as err:
+            raise ServiceValidationError(PREMIUM_OFF) from err
         except Rejected as err:
             raise ServiceValidationError(rejected_message(err)) from err
         except PitstopError as err:

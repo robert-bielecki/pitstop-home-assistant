@@ -11,8 +11,8 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .api import PitstopApi, PitstopError, ReadOnlyToken, Rejected, rejected_message
-from .const import DOMAIN
+from .api import PitstopApi, PitstopError, PremiumRequired, ReadOnlyToken, Rejected, rejected_message
+from .const import DOMAIN, PREMIUM_OFF
 
 SERVICE_SET_ODOMETER = "set_odometer"
 SERVICE_ADD_FILL_UP = "add_fill_up"
@@ -100,6 +100,8 @@ async def _handle(hass: HomeAssistant, call: ServiceCall) -> None:
                 await api.add_entry(vehicle_id, fields.pop("kind"), fields.pop("amount"), **fields)
         except ReadOnlyToken as err:
             raise ServiceValidationError("This token cannot write. Make a new token with \"Can write too\" switched on and set it up again.") from err
+        except PremiumRequired as err:
+            raise ServiceValidationError(PREMIUM_OFF) from err
         except Rejected as err:
             raise ServiceValidationError(rejected_message(err)) from err
         except PitstopError as err:

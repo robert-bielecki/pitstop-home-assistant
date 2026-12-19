@@ -189,5 +189,11 @@
         }
       }
     }
+  },
+  "issues": {
+    "premium_required": {
+      "title": "Pitstop Premium is not active",
+      "description": "The Pitstop account behind this connection is not on Premium, so its data is not in the cloud and Home Assistant cannot read it. The sensors and cards pause by themselves and continue after the plan is renewed. Nothing needs to be set up again."
+    }
   }
 }

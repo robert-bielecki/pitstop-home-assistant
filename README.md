@@ -1,8 +1,8 @@
 # Pitstop for Home Assistant
 
-Shows your Pitstop vehicles in Home Assistant: odometer, reminders that are due, and when each vehicle was last filled up (or charged) and serviced. It only reads; nothing is written back.
+Shows your Pitstop vehicles in Home Assistant: odometer, reminders that are due, and when each vehicle was last filled up (or charged) and serviced. With a token that can write, it also sets the odometer and adds fill-ups and charges.
 
-**Closed testing.** This is the Home Assistant integration for [Pitstop](https://mypitstop.app), the vehicle log app. It is being tested with a few people before Pitstop 1.3; the server only answers accounts on the tester list, so it does nothing for anyone else yet.
+**Beta.** This is the Home Assistant integration for [Pitstop](https://mypitstop.app), the vehicle log app. It works for every Pitstop account on Premium, because the data has to be in the cloud for Home Assistant to read it. It is a beta: it works, but details may still change. Please report what you find as an [issue](https://github.com/robert-bielecki/pitstop-home-assistant/issues) or from the Pitstop app.
 
 ## Install
 Home Assistant 2026.11 and newer have HACS built in, as the **Marketplace**. Older versions use the separate HACS add-on. Either way you add this repository as a custom repository:
@@ -17,7 +17,7 @@ Home Assistant 2026.11 and newer have HACS built in, as the **Marketplace**. Old
 
 **Then (both)**
 3. Settings, Devices & services, Add integration, Pitstop.
-4. Make a token on the Pitstop web app, `https://mypitstop.app/labs/home-assistant` (testers only, a Premium account is needed), copy it (it is shown once) and paste it in Home Assistant. Leave the server address as it is.
+4. Make a token in Pitstop: in the app, Settings, **Home Assistant**, or on the web app, Settings, Home Assistant (`https://mypitstop.app/labs/home-assistant`). A Premium account is needed. Copy the token (it is shown once) and paste it in Home Assistant. Leave the server address as it is.
 
 ## What you get
 One device per vehicle, with these sensors (and, for a connected car, battery, charging and driving too):
@@ -121,7 +121,7 @@ Settings, Devices & services, Pitstop, the three dots, **Reconfigure**. Change t
 ## If it stops
 - **"Custom element doesn't exist: pitstop-add-card"** (or `pitstop-card`): Home Assistant is showing an older copy of the card file. The add card came with 0.4.1. Check that Pitstop is at 0.4.1 or newer (HACS, or Settings, Devices & services, Pitstop), **restart Home Assistant** (the card address is set at start-up, so a reload of the integration is not enough), then reload the page with Ctrl+F5, or clear the app cache on the phone. To check what your Home Assistant serves, open `http://<your-home-assistant>:8123/pitstop/pitstop-card.js` in a browser and look for `pitstop-add-card`; if it is not there, the old file is still installed. Since 0.4.3 the add card is registered even when another copy of the card file (an old dashboard resource, for example) loaded first, so look under Settings, Dashboards, Resources for a leftover Pitstop entry and remove it.
 - **Token revoked**: Home Assistant asks for a new one (Repairs / re-authenticate).
-- **Account not on Premium**: the sensors keep their last value and show an error in the log until the plan is renewed.
+- **Account not on Premium** (or the plan has ended): the sensors and cards show as paused, a notice appears under Settings, Repairs, and the services say that Premium is needed. Nothing is lost and nothing has to be set up again: it resumes by itself after the plan is renewed, within a few minutes.
 
 ## Automation example
 ```yaml

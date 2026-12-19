@@ -5,11 +5,11 @@
  * name: optional title
  */
 const TEXT = {
-  en: { charging: 'Charging', driving: 'Driving', parked: 'Parked', odometer: 'Odometer', drive: 'Last drive', charge: 'Last charge', battery: 'Battery', due: 'Due', nothing_due: 'Nothing due', average: 'Average', pick: 'Choose a Pitstop vehicle', device: 'Vehicle', name: 'Title (optional)', add_title: 'Add to Pitstop', tab_odometer: 'Odometer', tab_fill: 'Fill-up', tab_charge: 'Charge', litres: 'Litres', energy: 'Energy (kWh)', cost: 'Cost', fuel: 'Fuel', fuel_petrol: 'Petrol / diesel', fuel_lpg: 'LPG', full: 'Filled to full', batt_start: 'Battery at start (%)', batt_end: 'Battery at end (%)', odo_km: 'Odometer (km)', odo_opt: 'Odometer (km, optional)', place: 'Place (optional)', when: 'When (now if empty)', save: 'Save', saving: 'Saving…', saved: 'Saved in Pitstop', need_amount: 'Enter an amount above zero.', need_odo: 'Enter the odometer reading.', need_number: 'One of the numbers is not valid.', bad_percent: 'Battery must be between 0 and 100.', failed: 'Pitstop did not accept it.', read_only: 'This connection can only read. Make a new token with “Can write too” switched on in the Pitstop app and set the integration up again.' },
-  pl: { charging: 'Ładowanie', driving: 'W drodze', parked: 'Zaparkowany', odometer: 'Przebieg', drive: 'Ostatnia jazda', charge: 'Ostatnie ładowanie', battery: 'Bateria', due: 'Do zrobienia', nothing_due: 'Nic do zrobienia', average: 'Średnie', pick: 'Wybierz pojazd z Pitstop', device: 'Pojazd', name: 'Tytuł (opcjonalnie)', add_title: 'Dodaj do Pitstop', tab_odometer: 'Przebieg', tab_fill: 'Tankowanie', tab_charge: 'Ładowanie', litres: 'Litry', energy: 'Energia (kWh)', cost: 'Koszt', fuel: 'Paliwo', fuel_petrol: 'Benzyna / diesel', fuel_lpg: 'LPG', full: 'Do pełna', batt_start: 'Bateria na początku (%)', batt_end: 'Bateria na końcu (%)', odo_km: 'Przebieg (km)', odo_opt: 'Przebieg (km, opcjonalnie)', place: 'Miejsce (opcjonalnie)', when: 'Kiedy (teraz, jeśli puste)', save: 'Zapisz', saving: 'Zapisuję…', saved: 'Zapisano w Pitstop', need_amount: 'Wpisz wartość większą od zera.', need_odo: 'Wpisz stan licznika.', need_number: 'Jedna z liczb jest nieprawidłowa.', bad_percent: 'Bateria musi mieścić się w zakresie 0–100.', failed: 'Pitstop tego nie przyjął.', read_only: 'To połączenie może tylko czytać. W aplikacji Pitstop utwórz nowy token z włączonym „Może też zapisywać” i skonfiguruj integrację ponownie.' },
-  de: { charging: 'Lädt', driving: 'Unterwegs', parked: 'Geparkt', odometer: 'Kilometerstand', drive: 'Letzte Fahrt', charge: 'Letztes Laden', battery: 'Akku', due: 'Fällig', nothing_due: 'Nichts fällig', average: 'Durchschnitt', pick: 'Pitstop-Fahrzeug wählen', device: 'Fahrzeug', name: 'Titel (optional)', add_title: 'Zu Pitstop hinzufügen', tab_odometer: 'Kilometerstand', tab_fill: 'Tanken', tab_charge: 'Laden', litres: 'Liter', energy: 'Energie (kWh)', cost: 'Kosten', fuel: 'Kraftstoff', fuel_petrol: 'Benzin / Diesel', fuel_lpg: 'LPG', full: 'Vollgetankt', batt_start: 'Akku am Anfang (%)', batt_end: 'Akku am Ende (%)', odo_km: 'Kilometerstand (km)', odo_opt: 'Kilometerstand (km, optional)', place: 'Ort (optional)', when: 'Wann (jetzt, wenn leer)', save: 'Speichern', saving: 'Speichere…', saved: 'In Pitstop gespeichert', need_amount: 'Gib einen Wert über null ein.', need_odo: 'Gib den Kilometerstand ein.', need_number: 'Eine der Zahlen ist ungültig.', bad_percent: 'Der Akku muss zwischen 0 und 100 liegen.', failed: 'Pitstop hat es nicht angenommen.', read_only: 'Diese Verbindung kann nur lesen. Erstelle in der Pitstop-App ein neues Token mit „Darf auch schreiben“ und richte die Integration neu ein.' },
-  fr: { charging: 'En charge', driving: 'En route', parked: 'Stationné', odometer: 'Kilométrage', drive: 'Dernier trajet', charge: 'Dernière charge', battery: 'Batterie', due: 'À faire', nothing_due: 'Rien à faire', average: 'Moyenne', pick: 'Choisissez un véhicule Pitstop', device: 'Véhicule', name: 'Titre (facultatif)', add_title: 'Ajouter à Pitstop', tab_odometer: 'Kilométrage', tab_fill: 'Plein', tab_charge: 'Charge', litres: 'Litres', energy: 'Énergie (kWh)', cost: 'Coût', fuel: 'Carburant', fuel_petrol: 'Essence / diesel', fuel_lpg: 'GPL', full: 'Plein fait', batt_start: 'Batterie au début (%)', batt_end: 'Batterie à la fin (%)', odo_km: 'Kilométrage (km)', odo_opt: 'Kilométrage (km, facultatif)', place: 'Lieu (facultatif)', when: 'Quand (maintenant si vide)', save: 'Enregistrer', saving: 'Enregistrement…', saved: 'Enregistré dans Pitstop', need_amount: 'Saisissez une valeur supérieure à zéro.', need_odo: 'Saisissez le kilométrage.', need_number: 'Un des nombres n’est pas valide.', bad_percent: 'La batterie doit être entre 0 et 100.', failed: 'Pitstop ne l’a pas accepté.', read_only: 'Cette connexion ne peut que lire. Créez dans l’app Pitstop un nouveau jeton avec « Peut aussi écrire » activé, puis reconfigurez l’intégration.' },
-  es: { charging: 'Cargando', driving: 'En marcha', parked: 'Aparcado', odometer: 'Kilometraje', drive: 'Último trayecto', charge: 'Última carga', battery: 'Batería', due: 'Pendiente', nothing_due: 'Nada pendiente', average: 'Media', pick: 'Elige un vehículo de Pitstop', device: 'Vehículo', name: 'Título (opcional)', add_title: 'Añadir a Pitstop', tab_odometer: 'Kilometraje', tab_fill: 'Repostaje', tab_charge: 'Carga', litres: 'Litros', energy: 'Energía (kWh)', cost: 'Coste', fuel: 'Combustible', fuel_petrol: 'Gasolina / diésel', fuel_lpg: 'GLP', full: 'Lleno', batt_start: 'Batería al inicio (%)', batt_end: 'Batería al final (%)', odo_km: 'Kilometraje (km)', odo_opt: 'Kilometraje (km, opcional)', place: 'Lugar (opcional)', when: 'Cuándo (ahora si está vacío)', save: 'Guardar', saving: 'Guardando…', saved: 'Guardado en Pitstop', need_amount: 'Introduce un valor mayor que cero.', need_odo: 'Introduce el kilometraje.', need_number: 'Uno de los números no es válido.', bad_percent: 'La batería debe estar entre 0 y 100.', failed: 'Pitstop no lo aceptó.', read_only: 'Esta conexión solo puede leer. Crea en la app Pitstop un token nuevo con «También puede escribir» activado y configura la integración de nuevo.' },
+  en: { paused: 'Paused. Pitstop cannot be reached, or the Premium plan of the account has ended. It resumes by itself.', charging: 'Charging', driving: 'Driving', parked: 'Parked', odometer: 'Odometer', drive: 'Last drive', charge: 'Last charge', battery: 'Battery', due: 'Due', nothing_due: 'Nothing due', average: 'Average', pick: 'Choose a Pitstop vehicle', device: 'Vehicle', name: 'Title (optional)', add_title: 'Add to Pitstop', tab_odometer: 'Odometer', tab_fill: 'Fill-up', tab_charge: 'Charge', litres: 'Litres', energy: 'Energy (kWh)', cost: 'Cost', fuel: 'Fuel', fuel_petrol: 'Petrol / diesel', fuel_lpg: 'LPG', full: 'Filled to full', batt_start: 'Battery at start (%)', batt_end: 'Battery at end (%)', odo_km: 'Odometer (km)', odo_opt: 'Odometer (km, optional)', place: 'Place (optional)', when: 'When (now if empty)', save: 'Save', saving: 'Saving…', saved: 'Saved in Pitstop', need_amount: 'Enter an amount above zero.', need_odo: 'Enter the odometer reading.', need_number: 'One of the numbers is not valid.', bad_percent: 'Battery must be between 0 and 100.', failed: 'Pitstop did not accept it.', read_only: 'This connection can only read. Make a new token with “Can write too” switched on in the Pitstop app and set the integration up again.' },
+  pl: { paused: 'Wstrzymane. Brak połączenia z Pitstop albo plan Premium konta się skończył. Wznowi się samo.', charging: 'Ładowanie', driving: 'W drodze', parked: 'Zaparkowany', odometer: 'Przebieg', drive: 'Ostatnia jazda', charge: 'Ostatnie ładowanie', battery: 'Bateria', due: 'Do zrobienia', nothing_due: 'Nic do zrobienia', average: 'Średnie', pick: 'Wybierz pojazd z Pitstop', device: 'Pojazd', name: 'Tytuł (opcjonalnie)', add_title: 'Dodaj do Pitstop', tab_odometer: 'Przebieg', tab_fill: 'Tankowanie', tab_charge: 'Ładowanie', litres: 'Litry', energy: 'Energia (kWh)', cost: 'Koszt', fuel: 'Paliwo', fuel_petrol: 'Benzyna / diesel', fuel_lpg: 'LPG', full: 'Do pełna', batt_start: 'Bateria na początku (%)', batt_end: 'Bateria na końcu (%)', odo_km: 'Przebieg (km)', odo_opt: 'Przebieg (km, opcjonalnie)', place: 'Miejsce (opcjonalnie)', when: 'Kiedy (teraz, jeśli puste)', save: 'Zapisz', saving: 'Zapisuję…', saved: 'Zapisano w Pitstop', need_amount: 'Wpisz wartość większą od zera.', need_odo: 'Wpisz stan licznika.', need_number: 'Jedna z liczb jest nieprawidłowa.', bad_percent: 'Bateria musi mieścić się w zakresie 0–100.', failed: 'Pitstop tego nie przyjął.', read_only: 'To połączenie może tylko czytać. W aplikacji Pitstop utwórz nowy token z włączonym „Może też zapisywać” i skonfiguruj integrację ponownie.' },
+  de: { paused: 'Pausiert. Pitstop ist nicht erreichbar oder das Premium-Abo des Kontos ist abgelaufen. Es läuft von selbst weiter.', charging: 'Lädt', driving: 'Unterwegs', parked: 'Geparkt', odometer: 'Kilometerstand', drive: 'Letzte Fahrt', charge: 'Letztes Laden', battery: 'Akku', due: 'Fällig', nothing_due: 'Nichts fällig', average: 'Durchschnitt', pick: 'Pitstop-Fahrzeug wählen', device: 'Fahrzeug', name: 'Titel (optional)', add_title: 'Zu Pitstop hinzufügen', tab_odometer: 'Kilometerstand', tab_fill: 'Tanken', tab_charge: 'Laden', litres: 'Liter', energy: 'Energie (kWh)', cost: 'Kosten', fuel: 'Kraftstoff', fuel_petrol: 'Benzin / Diesel', fuel_lpg: 'LPG', full: 'Vollgetankt', batt_start: 'Akku am Anfang (%)', batt_end: 'Akku am Ende (%)', odo_km: 'Kilometerstand (km)', odo_opt: 'Kilometerstand (km, optional)', place: 'Ort (optional)', when: 'Wann (jetzt, wenn leer)', save: 'Speichern', saving: 'Speichere…', saved: 'In Pitstop gespeichert', need_amount: 'Gib einen Wert über null ein.', need_odo: 'Gib den Kilometerstand ein.', need_number: 'Eine der Zahlen ist ungültig.', bad_percent: 'Der Akku muss zwischen 0 und 100 liegen.', failed: 'Pitstop hat es nicht angenommen.', read_only: 'Diese Verbindung kann nur lesen. Erstelle in der Pitstop-App ein neues Token mit „Darf auch schreiben“ und richte die Integration neu ein.' },
+  fr: { paused: 'En pause. Pitstop est injoignable ou l’abonnement Premium du compte est terminé. Cela reprend tout seul.', charging: 'En charge', driving: 'En route', parked: 'Stationné', odometer: 'Kilométrage', drive: 'Dernier trajet', charge: 'Dernière charge', battery: 'Batterie', due: 'À faire', nothing_due: 'Rien à faire', average: 'Moyenne', pick: 'Choisissez un véhicule Pitstop', device: 'Véhicule', name: 'Titre (facultatif)', add_title: 'Ajouter à Pitstop', tab_odometer: 'Kilométrage', tab_fill: 'Plein', tab_charge: 'Charge', litres: 'Litres', energy: 'Énergie (kWh)', cost: 'Coût', fuel: 'Carburant', fuel_petrol: 'Essence / diesel', fuel_lpg: 'GPL', full: 'Plein fait', batt_start: 'Batterie au début (%)', batt_end: 'Batterie à la fin (%)', odo_km: 'Kilométrage (km)', odo_opt: 'Kilométrage (km, facultatif)', place: 'Lieu (facultatif)', when: 'Quand (maintenant si vide)', save: 'Enregistrer', saving: 'Enregistrement…', saved: 'Enregistré dans Pitstop', need_amount: 'Saisissez une valeur supérieure à zéro.', need_odo: 'Saisissez le kilométrage.', need_number: 'Un des nombres n’est pas valide.', bad_percent: 'La batterie doit être entre 0 et 100.', failed: 'Pitstop ne l’a pas accepté.', read_only: 'Cette connexion ne peut que lire. Créez dans l’app Pitstop un nouveau jeton avec « Peut aussi écrire » activé, puis reconfigurez l’intégration.' },
+  es: { paused: 'En pausa. No se puede conectar con Pitstop o el plan Premium de la cuenta ha terminado. Se reanuda solo.', charging: 'Cargando', driving: 'En marcha', parked: 'Aparcado', odometer: 'Kilometraje', drive: 'Último trayecto', charge: 'Última carga', battery: 'Batería', due: 'Pendiente', nothing_due: 'Nada pendiente', average: 'Media', pick: 'Elige un vehículo de Pitstop', device: 'Vehículo', name: 'Título (opcional)', add_title: 'Añadir a Pitstop', tab_odometer: 'Kilometraje', tab_fill: 'Repostaje', tab_charge: 'Carga', litres: 'Litros', energy: 'Energía (kWh)', cost: 'Coste', fuel: 'Combustible', fuel_petrol: 'Gasolina / diésel', fuel_lpg: 'GLP', full: 'Lleno', batt_start: 'Batería al inicio (%)', batt_end: 'Batería al final (%)', odo_km: 'Kilometraje (km)', odo_opt: 'Kilometraje (km, opcional)', place: 'Lugar (opcional)', when: 'Cuándo (ahora si está vacío)', save: 'Guardar', saving: 'Guardando…', saved: 'Guardado en Pitstop', need_amount: 'Introduce un valor mayor que cero.', need_odo: 'Introduce el kilometraje.', need_number: 'Uno de los números no es válido.', bad_percent: 'La batería debe estar entre 0 y 100.', failed: 'Pitstop no lo aceptó.', read_only: 'Esta conexión solo puede leer. Crea en la app Pitstop un token nuevo con «También puede escribir» activado y configura la integración de nuevo.' },
 };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -23,6 +23,12 @@ const ICON = {
   plus: 'M12 5v14M5 12h14',
 };
 const icon = (n, size = 16) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]}"/></svg>`;
+
+/** True when the connection has stopped answering: every Pitstop entity of the vehicle is "unavailable" (no network, or the account's Premium plan has ended; it resumes by itself). */
+const isPaused = (h, ids) => {
+  const list = ids.filter(Boolean);
+  return list.length > 0 && list.every((id) => h.states[id]?.state === 'unavailable');
+};
 
 class PitstopCard extends HTMLElement {
   static getConfigElement() {
@@ -147,11 +153,12 @@ class PitstopCard extends HTMLElement {
       ? `<div class="battery"${by.ev_battery ? ` data-e="${esc(by.ev_battery)}" role="button" tabindex="0"` : ''} title="${esc(t.battery)}"><span class="bat"><i class="${charging ? 'on' : battery <= 15 ? 'low' : ''}" style="width:${Math.max(4, Math.min(100, battery))}%"></i></span><b class="${battery <= 15 && !charging ? 'low' : ''}">${fmt(battery, 0)}%</b></div>`
       : '';
 
-    const sig = JSON.stringify([title, plate, picUrl, status, bar, tiles, this._hass.language]);
+    const paused = isPaused(h, Object.values(by));
+    const sig = JSON.stringify([title, plate, picUrl, status, bar, tiles, this._hass.language, paused]);
     if (sig === this._sig) return;
     this._sig = sig;
     const hero = picUrl ? `<img src="${esc(picUrl)}" alt="">` : `<div class="noimg">${icon('car', 40)}</div>`;
-    this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card>
+    this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card${paused ? ' class="off"' : ''}>
       <div class="top">
         <div class="info">
           <div class="name">${esc(title)}</div>
@@ -161,6 +168,7 @@ class PitstopCard extends HTMLElement {
         <div class="photo">${hero}</div>
       </div>
       <div class="tiles">${tiles.join('')}</div>
+      ${paused ? `<div class="paused" role="status">${esc(t.paused)}</div>` : ''}
     </ha-card>`;
   }
 }
@@ -169,6 +177,8 @@ const CSS = `
   :host { display: block; height: 100%; }
   ha-card { overflow: hidden; height: 100%; display: flex; flex-direction: column; container-type: inline-size; }
   .pick { padding: 24px; text-align: center; color: var(--secondary-text-color); }
+  ha-card.off .top, ha-card.off .tiles { opacity: 0.45; }
+  .paused { margin: -4px 14px 14px; font-size: 0.85rem; line-height: 1.35; color: var(--warning-color, #b26a00); }
   .top { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 46%; gap: 12px; padding: 14px 14px 10px; }
   .info { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; }
   .name { font-size: 1.15rem; font-weight: 600; line-height: 1.2; color: var(--primary-text-color); overflow-wrap: anywhere; }
@@ -296,7 +306,8 @@ class PitstopAddCard extends HTMLElement {
     const tabs = tabsFor(fuelType);
     const title = this._config.name || device?.name_by_user || device?.name || t.add_title;
     // Only what changes the shape of the form redraws it: typing must never be wiped by a state update.
-    const sig = JSON.stringify([known, !!writer, tabs, title, h.language, fuelType]);
+    const paused = known && isPaused(h, Object.values(by));
+    const sig = JSON.stringify([known, !!writer, tabs, title, h.language, fuelType, paused]);
     if (sig === this._sig) return;
     this._sig = sig;
     this._target = writer || Object.values(by)[0] || null;
@@ -305,6 +316,10 @@ class PitstopAddCard extends HTMLElement {
     this._odo = odo;
     if (!known) {
       this.shadowRoot.innerHTML = `<style>${ADD_CSS}</style><ha-card><div class="note">${esc(t.pick)}</div></ha-card>`;
+      return;
+    }
+    if (paused) {
+      this.shadowRoot.innerHTML = `<style>${ADD_CSS}</style><ha-card><div class="head">${icon('plus', 18)}<span>${esc(title)}</span></div><div class="note" role="status">${esc(t.paused)}</div></ha-card>`;
       return;
     }
     if (!writer) {
@@ -470,4 +485,4 @@ const listCard = (card) => {
 };
 listCard({ type: 'pitstop-card', name: 'Pitstop vehicle', description: 'Photo, status, battery, odometer and last drive of a Pitstop vehicle.', preview: false });
 listCard({ type: 'pitstop-add-card', name: 'Pitstop: add entry', description: 'Set the odometer or add a fill-up or a charge to a Pitstop vehicle (needs a token that can write).', preview: false });
-window.__pitstop = { buildCall, readNumber, readWhen, tabsFor };
+window.__pitstop = { buildCall, readNumber, readWhen, tabsFor, isPaused };

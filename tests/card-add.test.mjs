@@ -94,3 +94,16 @@ assert.deepEqual(tabsFor(''), ['odometer', 'fill_up', 'charge'], 'an unknown typ
 assert.deepEqual(tabsFor(undefined), ['odometer', 'fill_up', 'charge']);
 
 console.log('card-add ok');
+
+// A connection that stopped answering (no network, or the account's Premium plan ended) makes every Pitstop entity "unavailable":
+// the cards say so and dim, and they go back to normal by themselves when the entities answer again.
+{
+  const { isPaused } = P;
+  const states = (m) => ({ states: Object.fromEntries(Object.entries(m).map(([id, state]) => [id, { state }])) });
+  assert.equal(isPaused(states({ 'sensor.a': 'unavailable', 'sensor.b': 'unavailable' }), ['sensor.a', 'sensor.b']), true);
+  assert.equal(isPaused(states({ 'sensor.a': 'unavailable', 'sensor.b': '41000' }), ['sensor.a', 'sensor.b']), false, 'one entity still answering is not a pause');
+  assert.equal(isPaused(states({ 'sensor.a': '41000' }), ['sensor.a']), false);
+  assert.equal(isPaused(states({}), []), false, 'no entities at all is not a pause (the card asks to pick a vehicle)');
+  assert.equal(isPaused(states({}), [undefined]), false);
+  assert.equal(isPaused(states({}), ['sensor.gone']), false, 'an entity Home Assistant does not know is not a pause');
+}

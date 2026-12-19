@@ -15,4 +15,7 @@ UPDATE_MINUTES_EV = 5
 
 # The dashboard card is served by the integration itself, so there is no resource to add by hand.
 CARD_URL = "/pitstop/pitstop-card.js"
-CARD_VERSION = "0.4.3"
+CARD_VERSION = "0.4.4"
+
+# What a write says while the account's Premium plan has lapsed (the data is not in the cloud then; it works again on renewal).
+PREMIUM_OFF = "The Pitstop account is not on Premium, so nothing can be added right now. It works again after the plan is renewed."

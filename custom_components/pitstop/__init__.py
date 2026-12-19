@@ -10,6 +10,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -40,6 +41,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: PitstopConfigEntry) -> bool:
     api = PitstopApi(async_get_clientsession(hass), entry.data[CONF_URL], entry.data[CONF_TOKEN])
 
+    issue_id = f"premium_required_{entry.entry_id}"
+
     async def _update() -> dict[str, Vehicle]:
         try:
             vehicles = {v.id: v for v in await api.summary()}
@@ -47,9 +50,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: PitstopConfigEntry) -> b
             # Revoked or mistyped: ask for a new token instead of retrying forever.
             raise ConfigEntryAuthFailed("The Pitstop token is not valid any more") from err
         except PremiumRequired as err:
+            # The entities go unavailable (the cards say "paused") and a notice appears under Settings, Repairs; both clear by themselves on renewal.
+            ir.async_create_issue(
+                hass, DOMAIN, issue_id, is_fixable=False, severity=ir.IssueSeverity.WARNING, translation_key="premium_required",
+                learn_more_url="https://mypitstop.app",
+            )
             raise UpdateFailed("Pitstop needs a Premium account to share data; it works again after renewal") from err
         except PitstopError as err:
             raise UpdateFailed(str(err)) from err
+        ir.async_delete_issue(hass, DOMAIN, issue_id)
         # A connected car streams every few minutes, so ask more often while there is one (a charge is worth watching).
         coordinator.update_interval = timedelta(minutes=UPDATE_MINUTES_EV if any(v.ev for v in vehicles.values()) else UPDATE_MINUTES)
         return vehicles
@@ -67,5 +76,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: PitstopConfigEntry) -> b
 async def async_unload_entry(hass: HomeAssistant, entry: PitstopConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
+        ir.async_delete_issue(hass, DOMAIN, f"premium_required_{entry.entry_id}")
         hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     return unloaded
